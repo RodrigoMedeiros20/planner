@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
-import { Check } from 'lucide-react'
+import { SignOutButton } from '@/features/auth'
+import { Logo } from '@/shared/ui/logo'
 import { ThemeToggle, type Theme } from '@/features/toggle-theme'
 import { navItems } from '@/shared/config/navigation'
 import { useTranslation } from 'react-i18next'
@@ -14,11 +15,8 @@ export function Sidebar({ theme, onToggleTheme }: SidebarProps) {
 
   return (
     <aside className="border-border bg-card sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-7 border-r px-4 py-7 transition-colors duration-300 md:flex">
-      <div className="flex items-center gap-2.5 px-2.5">
-        <span className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-[10px]">
-          <Check className="size-[18px]" strokeWidth={2.6} aria-hidden="true" />
-        </span>
-        <span className="text-lg font-bold tracking-tight">Planner</span>
+      <div className="px-2.5">
+        <Logo />
       </div>
 
       <nav aria-label={t('nav.label')} className="flex flex-col gap-1">
@@ -41,8 +39,9 @@ export function Sidebar({ theme, onToggleTheme }: SidebarProps) {
         ))}
       </nav>
 
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col gap-1">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <SignOutButton />
       </div>
     </aside>
   )
