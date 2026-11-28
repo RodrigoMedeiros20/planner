@@ -2,17 +2,38 @@ import type { RouteObject } from 'react-router'
 import { BoardsPage } from '@/pages/boards'
 import { HomePage } from '@/pages/home'
 import { SettingsPage } from '@/pages/settings'
+import { SignInPage } from '@/pages/sign-in'
+import { SignUpPage } from '@/pages/sign-up'
 import { routePaths } from '@/shared/config/routes'
 import { AppLayout } from '../layouts/AppLayout'
+import { AuthLayout } from '../layouts/AuthLayout'
+import { ProtectedRoute, PublicOnlyRoute } from './guards'
 
 export const routes: RouteObject[] = [
   {
-    path: routePaths.home,
-    element: <AppLayout />,
+    element: <PublicOnlyRoute />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: routePaths.boards, element: <BoardsPage /> },
-      { path: routePaths.settings, element: <SettingsPage /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: routePaths.signIn, element: <SignInPage /> },
+          { path: routePaths.signUp, element: <SignUpPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: routePaths.home,
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: routePaths.boards, element: <BoardsPage /> },
+          { path: routePaths.settings, element: <SettingsPage /> },
+        ],
+      },
     ],
   },
 ]

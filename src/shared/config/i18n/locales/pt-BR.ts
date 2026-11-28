@@ -22,4 +22,41 @@ export const ptBR = {
     description: 'Ajuste o Planner do seu jeito.',
     language: 'Idioma',
   },
+  common: {
+    loading: 'Carregando...',
+    showPassword: 'Mostrar senha',
+  },
+  auth: {
+    name: 'Nome',
+    email: 'E-mail',
+    password: 'Senha',
+    signOut: 'Sair',
+    signIn: {
+      title: 'Entrar',
+      description: 'Acesse sua conta para ver suas tarefas.',
+      submit: 'Entrar',
+      noAccount: 'Ainda não tem conta?',
+      goToSignUp: 'Criar conta',
+    },
+    signUp: {
+      title: 'Criar conta',
+      description: 'Organize suas tarefas em quadros.',
+      submit: 'Criar conta',
+      passwordHint: 'Mínimo de 6 caracteres.',
+      hasAccount: 'Já tem conta?',
+      goToSignIn: 'Entrar',
+      checkEmailTitle: 'Confirme seu e-mail',
+      checkEmail:
+        'Enviamos um link de confirmação para {{email}}. Abra o e-mail para ativar sua conta.',
+    },
+    errors: {
+      invalidCredentials: 'E-mail ou senha incorretos.',
+      emailNotConfirmed: 'Confirme seu e-mail antes de entrar.',
+      userAlreadyExists: 'Já existe uma conta com este e-mail.',
+      weakPassword: 'Escolha uma senha mais forte.',
+      tooManyRequests:
+        'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+      generic: 'Algo deu errado. Tente de novo.',
+    },
+  },
 }
