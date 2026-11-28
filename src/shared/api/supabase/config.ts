@@ -13,5 +13,11 @@ export function getSupabaseConfig(env: SupabaseEnv) {
     )
   }
 
+  if (new URL(url).pathname !== '/') {
+    throw new Error(
+      'VITE_SUPABASE_URL must be only the project URL (https://<project>.supabase.co), without /rest/v1.',
+    )
+  }
+
   return { url, key }
 }

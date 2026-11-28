@@ -27,4 +27,13 @@ describe('getSupabaseConfig', () => {
       getSupabaseConfig({ VITE_SUPABASE_URL: 'https://example.supabase.co' }),
     ).toThrow(/\.env\.local/)
   })
+
+  it('throws when the url points to the REST endpoint', () => {
+    expect(() =>
+      getSupabaseConfig({
+        VITE_SUPABASE_URL: 'https://example.supabase.co/rest/v1/',
+        VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+      }),
+    ).toThrow(/rest\/v1/)
+  })
 })
