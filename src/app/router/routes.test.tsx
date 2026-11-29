@@ -3,24 +3,33 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SessionProvider } from '@/entities/session'
 import { supabase } from '@/shared/api/supabase'
 import { i18n } from '@/shared/config/i18n'
+import { AppProviders } from '../providers/AppProviders'
 import { routes } from './routes'
 
-const auth = vi.hoisted(() => ({ session: null as Session | null }))
+const db = vi.hoisted(() => ({
+  session: null as Session | null,
+  boards: [] as Array<{ id: string; name: string; color: string }>,
+  boardsError: null as { message: string } | null,
+}))
 
 vi.mock('@/shared/api/supabase', () => ({
   supabase: {
     auth: {
       onAuthStateChange: vi.fn((callback) => {
-        callback('INITIAL_SESSION', auth.session)
+        callback('INITIAL_SESSION', db.session)
         return { data: { subscription: { unsubscribe: vi.fn() } } }
       }),
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
       signOut: vi.fn(),
     },
+    from: vi.fn(() => ({
+      select: () => ({
+        order: async () => ({ data: db.boards, error: db.boardsError }),
+      }),
+    })),
   },
 }))
 
@@ -31,9 +40,9 @@ const fakeSession = {
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
-    <SessionProvider>
+    <AppProviders>
       <RouterProvider router={router} />
-    </SessionProvider>,
+    </AppProviders>,
   )
 }
 
@@ -42,11 +51,13 @@ afterEach(async () => {
   document.documentElement.classList.remove('dark')
   localStorage.clear()
   vi.clearAllMocks()
+  db.boards = []
+  db.boardsError = null
 })
 
 describe('when signed out', () => {
   beforeEach(() => {
-    auth.session = null
+    db.session = null
   })
 
   it('redirects private pages to the sign in page', async () => {
@@ -108,7 +119,7 @@ describe('when signed out', () => {
 
 describe('when signed in', () => {
   beforeEach(() => {
-    auth.session = fakeSession
+    db.session = fakeSession
   })
 
   it('shows the home page by default', async () => {
@@ -116,6 +127,46 @@ describe('when signed in', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Início' }),
+    ).toBeInTheDocument()
+  })
+
+  it('lists the boards loaded from Supabase', async () => {
+    db.boards = [
+      { id: 'b1', name: 'Estudos', color: 'sky' },
+      { id: 'b2', name: 'Criação de conteúdo', color: 'lilac' },
+    ]
+    renderAt('/boards')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudos' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Criação de conteúdo' }),
+    ).toBeInTheDocument()
+    expect(supabase.from).toHaveBeenCalledWith('boards')
+  })
+
+  it('shows an empty state when there are no boards', async () => {
+    renderAt('/boards')
+
+    expect(await screen.findByText('Nenhum quadro ainda')).toBeInTheDocument()
+  })
+
+  it('shows an error and lets the user try again', async () => {
+    db.boardsError = { message: 'network error' }
+    const user = userEvent.setup()
+    renderAt('/boards')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar seus quadros.',
+    )
+
+    db.boardsError = null
+    db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudos' }),
     ).toBeInTheDocument()
   })
 
