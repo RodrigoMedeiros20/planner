@@ -17,7 +17,12 @@ export const en: typeof ptBR = {
   },
   boards: {
     title: 'Boards',
-    description: 'Your boards will show up here.',
+    description: 'Organize your tasks by subject.',
+    loadError: 'We could not load your boards.',
+    empty: {
+      title: 'No boards yet',
+      description: 'Create your first board to start organizing your tasks.',
+    },
   },
   settings: {
     title: 'Settings',
@@ -27,6 +32,7 @@ export const en: typeof ptBR = {
   common: {
     loading: 'Loading...',
     showPassword: 'Show password',
+    retry: 'Try again',
   },
   auth: {
     name: 'Name',

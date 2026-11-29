@@ -15,7 +15,13 @@ export const ptBR = {
   },
   boards: {
     title: 'Quadros',
-    description: 'Seus quadros vão aparecer aqui.',
+    description: 'Organize suas tarefas por assunto.',
+    loadError: 'Não foi possível carregar seus quadros.',
+    empty: {
+      title: 'Nenhum quadro ainda',
+      description:
+        'Crie seu primeiro quadro para começar a organizar suas tarefas.',
+    },
   },
   settings: {
     title: 'Configurações',
@@ -25,6 +31,7 @@ export const ptBR = {
   common: {
     loading: 'Carregando...',
     showPassword: 'Mostrar senha',
+    retry: 'Tentar de novo',
   },
   auth: {
     name: 'Nome',
