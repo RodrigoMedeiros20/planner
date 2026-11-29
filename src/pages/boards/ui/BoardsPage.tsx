@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, RotateCw } from 'lucide-react'
+import { CircleAlert, LayoutGrid, RotateCw } from 'lucide-react'
 import {
   BoardCard,
   BoardCardSkeleton,
   useGetBoardsQuery,
 } from '@/entities/board'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 
 const gridClassName =
@@ -36,21 +37,21 @@ export function BoardsPage() {
       )}
 
       {isError && (
-        <div
-          role="alert"
-          className="animate-rise flex flex-col items-start gap-3"
-        >
-          <p className="text-muted-foreground">{t('boards.loadError')}</p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => refetch()}
-            className="h-11 gap-2 px-4"
-          >
-            <RotateCw aria-hidden="true" />
-            {t('common.retry')}
-          </Button>
-        </div>
+        <Alert variant="destructive" className="animate-rise max-w-md">
+          <CircleAlert aria-hidden="true" />
+          <AlertTitle>{t('boards.loadError')}</AlertTitle>
+          <AlertDescription>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => refetch()}
+              className="text-foreground mt-2 h-11 gap-2 px-4"
+            >
+              <RotateCw aria-hidden="true" />
+              {t('common.retry')}
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
 
       {boards && boards.length === 0 && (

@@ -1,3 +1,6 @@
+import { CircleAlert } from 'lucide-react'
+import { Alert, AlertDescription } from '@/shared/ui/alert'
+
 type FormErrorProps = {
   message: string | null
 }
@@ -6,11 +9,9 @@ export function FormError({ message }: FormErrorProps) {
   if (!message) return null
 
   return (
-    <p
-      role="alert"
-      className="bg-destructive/10 text-destructive animate-rise rounded-lg px-3 py-2.5 text-sm"
-    >
-      {message}
-    </p>
+    <Alert variant="destructive" className="animate-rise">
+      <CircleAlert aria-hidden="true" />
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   )
 }
