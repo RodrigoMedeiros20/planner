@@ -1,5 +1,5 @@
 import type { AuthError, Session } from '@supabase/supabase-js'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,6 +28,36 @@ vi.mock('@/shared/api/supabase', () => ({
     from: vi.fn(() => ({
       select: () => ({
         order: async () => ({ data: db.boards, error: db.boardsError }),
+      }),
+      insert: (values: { name: string; color: string }) => ({
+        select: () => ({
+          single: async () => {
+            const board = { id: `b${db.boards.length + 1}`, ...values }
+            db.boards = [...db.boards, board]
+            return { data: board, error: null }
+          },
+        }),
+      }),
+      update: (changes: { name: string; color: string }) => ({
+        eq: (_column: string, id: string) => ({
+          select: () => ({
+            single: async () => {
+              db.boards = db.boards.map((board) =>
+                board.id === id ? { ...board, ...changes } : board,
+              )
+              return {
+                data: db.boards.find((board) => board.id === id),
+                error: null,
+              }
+            },
+          }),
+        }),
+      }),
+      delete: () => ({
+        eq: async (_column: string, id: string) => {
+          db.boards = db.boards.filter((board) => board.id !== id)
+          return { error: null }
+        },
       }),
     })),
   },
@@ -150,6 +180,83 @@ describe('when signed in', () => {
     renderAt('/boards')
 
     expect(await screen.findByText('Nenhum quadro ainda')).toBeInTheDocument()
+  })
+
+  it('creates a board with the chosen color', async () => {
+    const user = userEvent.setup()
+    renderAt('/boards')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo quadro' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Novo quadro' })
+    await user.type(within(dialog).getByLabelText('Nome'), 'Estudos')
+    await user.click(within(dialog).getByRole('radio', { name: 'Azul' }))
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Criar quadro' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudos' }),
+    ).toBeInTheDocument()
+    expect(db.boards).toEqual([{ id: 'b1', name: 'Estudos', color: 'sky' }])
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    )
+  })
+
+  it('does not create a board with a blank name', async () => {
+    const user = userEvent.setup()
+    renderAt('/boards')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo quadro' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Nome'), '   ')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Criar quadro' }),
+    )
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Dê um nome ao quadro.',
+    )
+    expect(db.boards).toEqual([])
+  })
+
+  it('edits a board from its actions menu', async () => {
+    db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
+    const user = userEvent.setup()
+    renderAt('/boards')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações do quadro Estudos' }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Editar quadro' })
+    const nameInput = within(dialog).getByLabelText('Nome')
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Faculdade')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Faculdade' }),
+    ).toBeInTheDocument()
+    expect(db.boards[0]).toMatchObject({ name: 'Faculdade', color: 'sky' })
+  })
+
+  it('deletes a board after confirmation', async () => {
+    db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
+    const user = userEvent.setup()
+    renderAt('/boards')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações do quadro Estudos' }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Excluir quadro' }),
+    )
+
+    expect(await screen.findByText('Nenhum quadro ainda')).toBeInTheDocument()
+    expect(db.boards).toEqual([])
   })
 
   it('shows an error and lets the user try again', async () => {

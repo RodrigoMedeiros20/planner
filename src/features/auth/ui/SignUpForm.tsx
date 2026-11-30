@@ -7,7 +7,7 @@ import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
 import { Label } from '@/shared/ui/label'
 import { getAuthErrorKey, type AuthErrorKey } from '../model/getAuthErrorKey'
-import { FormError } from './FormError'
+import { FormError } from '@/shared/ui/form-error'
 
 export function SignUpForm() {
   const { t } = useTranslation()

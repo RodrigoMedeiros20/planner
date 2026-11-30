@@ -5,6 +5,7 @@ import {
   BoardCardSkeleton,
   useGetBoardsQuery,
 } from '@/entities/board'
+import { BoardActionsMenu, CreateBoardButton } from '@/features/manage-board'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 
@@ -17,11 +18,14 @@ export function BoardsPage() {
 
   return (
     <section className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t('boards.title')}
-        </h1>
-        <p className="text-muted-foreground">{t('boards.description')}</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {t('boards.title')}
+          </h1>
+          <p className="text-muted-foreground">{t('boards.description')}</p>
+        </div>
+        {boards && boards.length > 0 && <CreateBoardButton />}
       </div>
 
       {isLoading && (
@@ -63,6 +67,9 @@ export function BoardsPage() {
           <p className="text-muted-foreground max-w-sm text-sm">
             {t('boards.empty.description')}
           </p>
+          <div className="mt-2">
+            <CreateBoardButton />
+          </div>
         </div>
       )}
 
@@ -72,6 +79,7 @@ export function BoardsPage() {
             <li key={board.id}>
               <BoardCard
                 board={board}
+                actions={<BoardActionsMenu board={board} />}
                 style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
               />
             </li>

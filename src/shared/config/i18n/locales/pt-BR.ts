@@ -22,6 +22,35 @@ export const ptBR = {
       description:
         'Crie seu primeiro quadro para começar a organizar suas tarefas.',
     },
+    create: 'Novo quadro',
+    colors: {
+      lilac: 'Lilás',
+      sky: 'Azul',
+      mint: 'Verde',
+    },
+    form: {
+      createTitle: 'Novo quadro',
+      editTitle: 'Editar quadro',
+      description: 'Dê um nome e escolha uma cor para o quadro.',
+      name: 'Nome',
+      namePlaceholder: 'Ex.: Estudos',
+      color: 'Cor',
+      create: 'Criar quadro',
+      nameRequired: 'Dê um nome ao quadro.',
+      saveError: 'Não foi possível salvar o quadro. Tente de novo.',
+    },
+    actions: {
+      label: 'Ações do quadro {{name}}',
+      edit: 'Editar',
+      delete: 'Excluir',
+    },
+    delete: {
+      title: 'Excluir o quadro "{{name}}"?',
+      description:
+        'As tarefas deste quadro também serão excluídas. Esta ação não pode ser desfeita.',
+      confirm: 'Excluir quadro',
+      error: 'Não foi possível excluir o quadro. Tente de novo.',
+    },
   },
   settings: {
     title: 'Configurações',
@@ -32,6 +61,8 @@ export const ptBR = {
     loading: 'Carregando...',
     showPassword: 'Mostrar senha',
     retry: 'Tentar de novo',
+    cancel: 'Cancelar',
+    save: 'Salvar',
   },
   auth: {
     name: 'Nome',

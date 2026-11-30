@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { getAuthErrorKey, type AuthErrorKey } from '../model/getAuthErrorKey'
-import { FormError } from './FormError'
+import { FormError } from '@/shared/ui/form-error'
 import { PasswordInput } from '@/shared/ui/password-input'
 
 export function SignInForm() {
