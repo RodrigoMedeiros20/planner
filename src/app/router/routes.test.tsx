@@ -198,6 +198,9 @@ describe('when signed in', () => {
       await screen.findByRole('heading', { name: 'Estudos' }),
     ).toBeInTheDocument()
     expect(db.boards).toEqual([{ id: 'b1', name: 'Estudos', color: 'sky' }])
+    expect(
+      await screen.findByText('Quadro "Estudos" criado.'),
+    ).toBeInTheDocument()
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     )
@@ -239,6 +242,9 @@ describe('when signed in', () => {
       await screen.findByRole('heading', { name: 'Faculdade' }),
     ).toBeInTheDocument()
     expect(db.boards[0]).toMatchObject({ name: 'Faculdade', color: 'sky' })
+    expect(
+      await screen.findByText('Quadro "Faculdade" atualizado.'),
+    ).toBeInTheDocument()
   })
 
   it('deletes a board after confirmation', async () => {
@@ -257,6 +263,9 @@ describe('when signed in', () => {
 
     expect(await screen.findByText('Nenhum quadro ainda')).toBeInTheDocument()
     expect(db.boards).toEqual([])
+    expect(
+      await screen.findByText('Quadro "Estudos" excluído.'),
+    ).toBeInTheDocument()
   })
 
   it('shows an error and lets the user try again', async () => {
