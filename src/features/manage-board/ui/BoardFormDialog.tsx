@@ -21,6 +21,7 @@ import { FormError } from '@/shared/ui/form-error'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { BoardColorPicker } from './BoardColorPicker'
+import { toast } from 'sonner'
 
 type ErrorKey = 'boards.form.nameRequired' | 'boards.form.saveError'
 
@@ -62,8 +63,10 @@ export function BoardFormDialog({
     try {
       if (board) {
         await updateBoard({ id: board.id, name, color }).unwrap()
+        toast.success(t('boards.toast.updated', { name }))
       } else {
         await createBoard({ name, color }).unwrap()
+        toast.success(t('boards.toast.created', { name }))
       }
       handleOpenChange(false)
     } catch {
