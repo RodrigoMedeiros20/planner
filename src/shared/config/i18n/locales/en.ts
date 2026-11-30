@@ -23,6 +23,35 @@ export const en: typeof ptBR = {
       title: 'No boards yet',
       description: 'Create your first board to start organizing your tasks.',
     },
+    create: 'New board',
+    colors: {
+      lilac: 'Lilac',
+      sky: 'Blue',
+      mint: 'Green',
+    },
+    form: {
+      createTitle: 'New board',
+      editTitle: 'Edit board',
+      description: 'Give the board a name and pick a color.',
+      name: 'Name',
+      namePlaceholder: 'E.g. Studies',
+      color: 'Color',
+      create: 'Create board',
+      nameRequired: 'Give the board a name.',
+      saveError: 'We could not save the board. Try again.',
+    },
+    actions: {
+      label: 'Actions for board {{name}}',
+      edit: 'Edit',
+      delete: 'Delete',
+    },
+    delete: {
+      title: 'Delete the board "{{name}}"?',
+      description:
+        'The tasks in this board will be deleted too. This cannot be undone.',
+      confirm: 'Delete board',
+      error: 'We could not delete the board. Try again.',
+    },
   },
   settings: {
     title: 'Settings',
@@ -33,6 +62,8 @@ export const en: typeof ptBR = {
     loading: 'Loading...',
     showPassword: 'Show password',
     retry: 'Try again',
+    cancel: 'Cancel',
+    save: 'Save',
   },
   auth: {
     name: 'Name',
