@@ -8,6 +8,8 @@ export type Board = Omit<Tables<'boards'>, 'color'> & {
   color: BoardColor
 }
 
+export type BoardInput = Pick<Board, 'name' | 'color'>
+
 export const boardColorClasses: Record<
   BoardColor,
   { solid: string; soft: string }
