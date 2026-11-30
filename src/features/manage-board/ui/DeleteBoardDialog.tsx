@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
 import { FormError } from '@/shared/ui/form-error'
+import { toast } from 'sonner'
 
 type DeleteBoardDialogProps = {
   board: Board
@@ -40,6 +41,7 @@ export function DeleteBoardDialog({
 
     try {
       await deleteBoard(board.id).unwrap()
+      toast.success(t('boards.toast.deleted', { name: board.name }))
       handleOpenChange(false)
     } catch {
       setHasError(true)

@@ -51,6 +51,11 @@ export const ptBR = {
       confirm: 'Excluir quadro',
       error: 'Não foi possível excluir o quadro. Tente de novo.',
     },
+    toast: {
+      created: 'Quadro "{{name}}" criado.',
+      updated: 'Quadro "{{name}}" atualizado.',
+      deleted: 'Quadro "{{name}}" excluído.',
+    },
   },
   settings: {
     title: 'Configurações',

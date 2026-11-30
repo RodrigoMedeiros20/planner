@@ -52,6 +52,11 @@ export const en: typeof ptBR = {
       confirm: 'Delete board',
       error: 'We could not delete the board. Try again.',
     },
+    toast: {
+      created: 'Board "{{name}}" created.',
+      updated: 'Board "{{name}}" updated.',
+      deleted: 'Board "{{name}}" deleted.',
+    },
   },
   settings: {
     title: 'Settings',

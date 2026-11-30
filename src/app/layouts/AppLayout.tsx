@@ -4,6 +4,7 @@ import { useAnimateOnLanguageChange } from '@/features/change-language'
 import { useTheme } from '@/features/toggle-theme'
 import { BottomNav } from '@/widgets/bottom-nav'
 import { Sidebar } from '@/widgets/sidebar'
+import { Toaster } from '@/shared/ui/sonner'
 
 export function AppLayout() {
   const { theme, toggleTheme } = useTheme()
@@ -27,6 +28,8 @@ export function AppLayout() {
       </main>
 
       <BottomNav />
+
+      <Toaster theme={theme} position="top-center" />
     </div>
   )
 }
