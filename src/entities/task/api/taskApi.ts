@@ -56,6 +56,41 @@ export const taskApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ['Task'],
     }),
+
+    deleteTask: build.mutation<Task, string>({
+      async queryFn(id) {
+        const { data, error } = await supabase
+          .from('tasks')
+          .delete()
+          .eq('id', id)
+          .select()
+          .single()
+
+        if (error) {
+          return { error: { message: error.message } }
+        }
+
+        return { data: toTask(data) }
+      },
+      invalidatesTags: ['Task'],
+    }),
+
+    restoreTask: build.mutation<Task, Task>({
+      async queryFn(task) {
+        const { data, error } = await supabase
+          .from('tasks')
+          .insert(task)
+          .select()
+          .single()
+
+        if (error) {
+          return { error: { message: error.message } }
+        }
+
+        return { data: toTask(data) }
+      },
+      invalidatesTags: ['Task'],
+    }),
   }),
 })
 
@@ -63,4 +98,6 @@ export const {
   useGetBoardTasksQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,
+  useDeleteTaskMutation,
+  useRestoreTaskMutation,
 } = taskApi
