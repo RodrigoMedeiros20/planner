@@ -1,0 +1,178 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  fakeSession,
+  resetDatabase,
+  type FakeDatabase,
+} from '@/shared/lib/test/fakeSupabase'
+import { renderApp } from '../test/renderApp'
+
+const db = vi.hoisted((): FakeDatabase => ({
+  session: null,
+  boards: [],
+  tasks: [],
+  errors: {},
+}))
+
+vi.mock('@/shared/api/supabase', async () => {
+  const { createFakeSupabase } = await import('@/shared/lib/test/fakeSupabase')
+  return { supabase: createFakeSupabase(db) }
+})
+
+const studies = { id: 'b1', name: 'Estudos', color: 'sky' }
+
+const reduxTask = {
+  id: 't1',
+  board_id: 'b1',
+  title: 'Estudar Redux Toolkit',
+  status: 'todo',
+  start_date: null,
+  due_date: '2026-12-03',
+  due_time: null,
+  due_soon_hours: null,
+  recurrence: 'none',
+  recurrence_days: null,
+  notes: null,
+}
+
+async function pickDate(dialog: HTMLElement, label: string, day: RegExp) {
+  const user = userEvent.setup()
+  await user.click(within(dialog).getByLabelText(label))
+  await user.click(await screen.findByRole('button', { name: day }))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 1) })
+  db.session = fakeSession
+  db.boards = [studies]
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.clearAllMocks()
+  resetDatabase(db)
+})
+
+describe('board page', () => {
+  it('opens a board from the boards list and shows its tasks', async () => {
+    db.tasks = [reduxTask, { ...reduxTask, id: 't2', board_id: 'other' }]
+    const user = userEvent.setup()
+    renderApp('/boards')
+
+    await user.click(await screen.findByRole('link', { name: 'Estudos' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudar Redux Toolkit' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1 tarefa · nenhuma concluída')).toBeInTheDocument()
+  })
+
+  it('shows a message when the board does not exist', async () => {
+    renderApp('/boards/missing')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Quadro não encontrado' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('task form', () => {
+  it('creates a task in the current board', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(await screen.findByRole('button', { name: 'Nova tarefa' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Nova tarefa' })
+    await user.type(within(dialog).getByLabelText('Título'), 'Postar vídeo 1')
+    expect(within(dialog).queryByLabelText('Quadro')).not.toBeInTheDocument()
+    expect(within(dialog).getByText('No quadro Estudos.')).toBeInTheDocument()
+    await pickDate(dialog, 'Prazo', /, 3 de dezembro de 2026/)
+    await user.type(
+      within(dialog).getByLabelText('Horário (opcional)'),
+      '12:00',
+    )
+    await user.click(within(dialog).getByRole('radio', { name: 'Fazendo' }))
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Criar tarefa' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Postar vídeo 1' }),
+    ).toBeInTheDocument()
+    expect(db.tasks).toEqual([
+      expect.objectContaining({
+        board_id: 'b1',
+        title: 'Postar vídeo 1',
+        due_date: '2026-12-03',
+        due_time: '12:00',
+        status: 'doing',
+      }),
+    ])
+    expect(
+      await screen.findByText('Tarefa "Postar vídeo 1" criada.'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows what is missing before saving', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(await screen.findByRole('button', { name: 'Nova tarefa' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Criar tarefa' }),
+    )
+
+    expect(
+      await within(dialog).findByText('Dê um título à tarefa.'),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('Escolha a data do prazo.'),
+    ).toBeInTheDocument()
+    expect(db.tasks).toEqual([])
+  })
+
+  it('does not accept a start date after the due date', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(await screen.findByRole('button', { name: 'Nova tarefa' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Título'), 'Revisar roteiro')
+    await pickDate(dialog, 'Início (opcional)', /, 10 de dezembro de 2026/)
+    await pickDate(dialog, 'Prazo', /, 3 de dezembro de 2026/)
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Criar tarefa' }),
+    )
+
+    expect(
+      await within(dialog).findByText('O início precisa ser antes do prazo.'),
+    ).toBeInTheDocument()
+    expect(db.tasks).toEqual([])
+  })
+
+  it('edits a task from its actions menu', async () => {
+    db.tasks = [reduxTask]
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Ações da tarefa Estudar Redux Toolkit',
+      }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Editar tarefa' })
+    expect(within(dialog).getByLabelText('Título')).toHaveValue(
+      'Estudar Redux Toolkit',
+    )
+    await user.click(within(dialog).getByRole('radio', { name: 'Concluída' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(db.tasks[0]).toMatchObject({ status: 'done' }))
+    expect(
+      await screen.findByText('Tarefa "Estudar Redux Toolkit" atualizada.'),
+    ).toBeInTheDocument()
+  })
+})
