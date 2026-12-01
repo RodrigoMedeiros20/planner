@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Ellipsis, Pencil } from 'lucide-react'
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import type { Task } from '@/entities/task'
 import { Button } from '@/shared/ui/button'
 import {
@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
+import { useDeleteTaskWithUndo } from '../model/useDeleteTaskWithUndo'
 import { TaskFormDialog } from './TaskFormDialog'
 
 type TaskActionsMenuProps = {
@@ -22,6 +23,7 @@ export function TaskActionsMenu({
 }: TaskActionsMenuProps) {
   const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
+  const deleteWithUndo = useDeleteTaskWithUndo()
 
   return (
     <>
@@ -44,6 +46,14 @@ export function TaskActionsMenu({
           >
             <Pencil aria-hidden="true" />
             {t('tasks.actions.edit')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() => deleteWithUndo(task)}
+            className="py-2"
+          >
+            <Trash2 aria-hidden="true" />
+            {t('tasks.actions.delete')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

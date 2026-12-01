@@ -127,10 +127,15 @@ export const ptBR = {
     actions: {
       label: 'Ações da tarefa {{title}}',
       edit: 'Editar',
+      delete: 'Excluir',
     },
     toast: {
       created: 'Tarefa "{{title}}" criada.',
       updated: 'Tarefa "{{title}}" atualizada.',
+      deleted: 'Tarefa "{{title}}" excluída.',
+      restored: 'Tarefa "{{title}}" restaurada.',
+      deleteError: 'Não foi possível excluir a tarefa. Tente de novo.',
+      restoreError: 'Não foi possível desfazer a exclusão.',
     },
   },
   settings: {
@@ -145,6 +150,7 @@ export const ptBR = {
     cancel: 'Cancelar',
     save: 'Salvar',
     optional: '(opcional)',
+    undo: 'Desfazer',
   },
   auth: {
     name: 'Nome',

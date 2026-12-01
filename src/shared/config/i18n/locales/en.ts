@@ -128,10 +128,15 @@ export const en: typeof ptBR = {
     actions: {
       label: 'Actions for task {{title}}',
       edit: 'Edit',
+      delete: 'Delete',
     },
     toast: {
       created: 'Task "{{title}}" created.',
       updated: 'Task "{{title}}" updated.',
+      deleted: 'Task "{{title}}" deleted.',
+      restored: 'Task "{{title}}" restored.',
+      deleteError: 'We could not delete the task. Try again.',
+      restoreError: 'We could not undo the deletion.',
     },
   },
   settings: {
@@ -146,6 +151,7 @@ export const en: typeof ptBR = {
     cancel: 'Cancel',
     save: 'Save',
     optional: '(optional)',
+    undo: 'Undo',
   },
   auth: {
     name: 'Name',
