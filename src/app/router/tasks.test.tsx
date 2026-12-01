@@ -68,6 +68,46 @@ describe('board page', () => {
     expect(screen.getByText('1 tarefa · nenhuma concluída')).toBeInTheDocument()
   })
 
+  it('highlights tasks by how close their deadline is', async () => {
+    db.tasks = [
+      {
+        ...reduxTask,
+        id: 't1',
+        title: 'Revisar roteiro',
+        due_date: '2026-11-30',
+      },
+      {
+        ...reduxTask,
+        id: 't2',
+        title: 'Postar vídeo 1',
+        due_date: '2026-12-01',
+      },
+      {
+        ...reduxTask,
+        id: 't3',
+        title: 'Postar vídeo 2',
+        due_date: '2026-12-02',
+      },
+      {
+        ...reduxTask,
+        id: 't4',
+        title: 'Estudar Redux',
+        due_date: '2026-12-20',
+      },
+    ]
+    renderApp('/boards/b1')
+
+    const rowOf = async (title: string) =>
+      (await screen.findByRole('heading', { name: title })).closest('article')!
+
+    expect(await rowOf('Revisar roteiro')).toHaveTextContent('Atrasada')
+    expect(await rowOf('Postar vídeo 1')).toHaveTextContent('Vence hoje')
+    expect(await rowOf('Postar vídeo 2')).toHaveTextContent('Perto de vencer')
+    expect(await rowOf('Estudar Redux')).not.toHaveTextContent(
+      /Atrasada|Vence hoje|Perto de vencer/,
+    )
+  })
+
   it('shows a message when the board does not exist', async () => {
     renderApp('/boards/missing')
 
