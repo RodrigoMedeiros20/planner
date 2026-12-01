@@ -1,6 +1,7 @@
 import '@/shared/config/i18n'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach } from 'vitest'
 
 Element.prototype.hasPointerCapture ??= () => false
@@ -16,4 +17,5 @@ globalThis.ResizeObserver ??= class {
 
 afterEach(() => {
   cleanup()
+  toast.dismiss()
 })

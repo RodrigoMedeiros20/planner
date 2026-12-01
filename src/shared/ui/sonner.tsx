@@ -28,6 +28,11 @@ function Toaster(props: ToasterProps) {
           fontFamily: 'inherit',
         } as CSSProperties
       }
+      toastOptions={{
+        classNames: {
+          actionButton: 'h-8! rounded-md! px-3! text-sm! font-semibold!',
+        },
+      }}
       {...props}
     />
   )

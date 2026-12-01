@@ -1,88 +1,34 @@
-import type { AuthError, Session } from '@supabase/supabase-js'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import type { AuthError } from '@supabase/supabase-js'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { supabase } from '@/shared/api/supabase'
 import { i18n } from '@/shared/config/i18n'
-import { AppProviders } from '../providers/AppProviders'
-import { routes } from './routes'
+import {
+  fakeSession,
+  resetDatabase,
+  type FakeDatabase,
+} from '@/shared/lib/test/fakeSupabase'
+import { renderApp } from '../test/renderApp'
 
-const db = vi.hoisted(() => ({
-  session: null as Session | null,
-  boards: [] as Array<{ id: string; name: string; color: string }>,
-  boardsError: null as { message: string } | null,
+const db = vi.hoisted((): FakeDatabase => ({
+  session: null,
+  boards: [],
+  tasks: [],
+  errors: {},
 }))
 
-vi.mock('@/shared/api/supabase', () => ({
-  supabase: {
-    auth: {
-      onAuthStateChange: vi.fn((callback) => {
-        callback('INITIAL_SESSION', db.session)
-        return { data: { subscription: { unsubscribe: vi.fn() } } }
-      }),
-      signInWithPassword: vi.fn(),
-      signUp: vi.fn(),
-      signOut: vi.fn(),
-    },
-    from: vi.fn(() => ({
-      select: () => ({
-        order: async () => ({ data: db.boards, error: db.boardsError }),
-      }),
-      insert: (values: { name: string; color: string }) => ({
-        select: () => ({
-          single: async () => {
-            const board = { id: `b${db.boards.length + 1}`, ...values }
-            db.boards = [...db.boards, board]
-            return { data: board, error: null }
-          },
-        }),
-      }),
-      update: (changes: { name: string; color: string }) => ({
-        eq: (_column: string, id: string) => ({
-          select: () => ({
-            single: async () => {
-              db.boards = db.boards.map((board) =>
-                board.id === id ? { ...board, ...changes } : board,
-              )
-              return {
-                data: db.boards.find((board) => board.id === id),
-                error: null,
-              }
-            },
-          }),
-        }),
-      }),
-      delete: () => ({
-        eq: async (_column: string, id: string) => {
-          db.boards = db.boards.filter((board) => board.id !== id)
-          return { error: null }
-        },
-      }),
-    })),
-  },
-}))
-
-const fakeSession = {
-  user: { id: 'user-1', email: 'rodrigo@example.com' },
-} as Session
-
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(
-    <AppProviders>
-      <RouterProvider router={router} />
-    </AppProviders>,
-  )
-}
+vi.mock('@/shared/api/supabase', async () => {
+  const { createFakeSupabase } = await import('@/shared/lib/test/fakeSupabase')
+  return { supabase: createFakeSupabase(db) }
+})
 
 afterEach(async () => {
   await i18n.changeLanguage('pt-BR')
   document.documentElement.classList.remove('dark')
   localStorage.clear()
   vi.clearAllMocks()
-  db.boards = []
-  db.boardsError = null
+  resetDatabase(db)
 })
 
 describe('when signed out', () => {
@@ -91,7 +37,7 @@ describe('when signed out', () => {
   })
 
   it('redirects private pages to the sign in page', async () => {
-    renderAt('/boards')
+    renderApp('/boards')
 
     expect(
       await screen.findByRole('heading', { name: 'Entrar' }),
@@ -104,7 +50,7 @@ describe('when signed out', () => {
       error: { code: 'invalid_credentials' } as AuthError,
     })
     const user = userEvent.setup()
-    renderAt('/sign-in')
+    renderApp('/sign-in')
 
     await user.type(await screen.findByLabelText('E-mail'), 'a@b.com')
     await user.type(screen.getByLabelText('Senha'), 'wrong-password')
@@ -121,7 +67,7 @@ describe('when signed out', () => {
 
   it('lets the user show and hide the password', async () => {
     const user = userEvent.setup()
-    renderAt('/sign-in')
+    renderApp('/sign-in')
 
     const password = await screen.findByLabelText('Senha')
     const toggle = screen.getByRole('button', { name: 'Mostrar senha' })
@@ -138,7 +84,7 @@ describe('when signed out', () => {
 
   it('switches the language on the sign in page', async () => {
     const user = userEvent.setup()
-    renderAt('/sign-in')
+    renderApp('/sign-in')
 
     await user.click(await screen.findByRole('combobox', { name: 'Idioma' }))
     await user.click(await screen.findByRole('option', { name: 'English' }))
@@ -153,7 +99,7 @@ describe('when signed in', () => {
   })
 
   it('shows the home page by default', async () => {
-    renderAt('/')
+    renderApp('/')
 
     expect(
       await screen.findByRole('heading', { name: 'Início' }),
@@ -165,7 +111,7 @@ describe('when signed in', () => {
       { id: 'b1', name: 'Estudos', color: 'sky' },
       { id: 'b2', name: 'Criação de conteúdo', color: 'lilac' },
     ]
-    renderAt('/boards')
+    renderApp('/boards')
 
     expect(
       await screen.findByRole('heading', { name: 'Estudos' }),
@@ -177,14 +123,14 @@ describe('when signed in', () => {
   })
 
   it('shows an empty state when there are no boards', async () => {
-    renderAt('/boards')
+    renderApp('/boards')
 
     expect(await screen.findByText('Nenhum quadro ainda')).toBeInTheDocument()
   })
 
   it('creates a board with the chosen color', async () => {
     const user = userEvent.setup()
-    renderAt('/boards')
+    renderApp('/boards')
 
     await user.click(await screen.findByRole('button', { name: 'Novo quadro' }))
     const dialog = await screen.findByRole('dialog', { name: 'Novo quadro' })
@@ -208,7 +154,7 @@ describe('when signed in', () => {
 
   it('does not create a board with a blank name', async () => {
     const user = userEvent.setup()
-    renderAt('/boards')
+    renderApp('/boards')
 
     await user.click(await screen.findByRole('button', { name: 'Novo quadro' }))
     const dialog = await screen.findByRole('dialog')
@@ -226,7 +172,7 @@ describe('when signed in', () => {
   it('edits a board from its actions menu', async () => {
     db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
     const user = userEvent.setup()
-    renderAt('/boards')
+    renderApp('/boards')
 
     await user.click(
       await screen.findByRole('button', { name: 'Ações do quadro Estudos' }),
@@ -250,7 +196,7 @@ describe('when signed in', () => {
   it('deletes a board after confirmation', async () => {
     db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
     const user = userEvent.setup()
-    renderAt('/boards')
+    renderApp('/boards')
 
     await user.click(
       await screen.findByRole('button', { name: 'Ações do quadro Estudos' }),
@@ -269,15 +215,15 @@ describe('when signed in', () => {
   })
 
   it('shows an error and lets the user try again', async () => {
-    db.boardsError = { message: 'network error' }
+    db.errors.boards = { message: 'network error' }
     const user = userEvent.setup()
-    renderAt('/boards')
+    renderApp('/boards')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar seus quadros.',
     )
 
-    db.boardsError = null
+    db.errors.boards = undefined
     db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
@@ -287,7 +233,7 @@ describe('when signed in', () => {
   })
 
   it('sends the user away from the sign in page', async () => {
-    renderAt('/sign-in')
+    renderApp('/sign-in')
 
     expect(
       await screen.findByRole('heading', { name: 'Início' }),
@@ -296,7 +242,7 @@ describe('when signed in', () => {
 
   it('navigates to the boards page from the menu', async () => {
     const user = userEvent.setup()
-    renderAt('/')
+    renderApp('/')
 
     const [boardsLink] = await screen.findAllByRole('link', { name: 'Quadros' })
     await user.click(boardsLink)
@@ -306,7 +252,7 @@ describe('when signed in', () => {
 
   it('toggles the theme and remembers the choice', async () => {
     const user = userEvent.setup()
-    renderAt('/')
+    renderApp('/')
 
     await user.click(
       await screen.findByRole('button', { name: /modo escuro/i }),
@@ -318,7 +264,7 @@ describe('when signed in', () => {
 
   it('switches the language to English and remembers it', async () => {
     const user = userEvent.setup()
-    renderAt('/settings')
+    renderApp('/settings')
 
     await user.click(await screen.findByRole('combobox', { name: 'Idioma' }))
     await user.click(await screen.findByRole('option', { name: 'English' }))
