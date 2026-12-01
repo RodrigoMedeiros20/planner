@@ -176,3 +176,63 @@ describe('task form', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('deleting a task', () => {
+  async function deleteReduxTask() {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Ações da tarefa Estudar Redux Toolkit',
+      }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }))
+
+    return user
+  }
+
+  it('deletes right away and offers to undo', async () => {
+    db.tasks = [reduxTask]
+    await deleteReduxTask()
+
+    expect(
+      await screen.findByText('Tarefa "Estudar Redux Toolkit" excluída.'),
+    ).toBeInTheDocument()
+    expect(db.tasks).toEqual([])
+    expect(
+      await screen.findByText('Nenhuma tarefa neste quadro'),
+    ).toBeInTheDocument()
+  })
+
+  it('brings the task back when undo is clicked', async () => {
+    db.tasks = [reduxTask]
+    const user = await deleteReduxTask()
+
+    await user.click(await screen.findByRole('button', { name: 'Desfazer' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudar Redux Toolkit' }),
+    ).toBeInTheDocument()
+    expect(db.tasks).toEqual([reduxTask])
+  })
+
+  it('shows an error when the task cannot be deleted', async () => {
+    db.tasks = [reduxTask]
+    renderApp('/boards/b1')
+    const user = userEvent.setup()
+    const menu = await screen.findByRole('button', {
+      name: 'Ações da tarefa Estudar Redux Toolkit',
+    })
+    db.errors.tasks = { message: 'network error' }
+
+    await user.click(menu)
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }))
+
+    expect(
+      await screen.findByText(
+        'Não foi possível excluir a tarefa. Tente de novo.',
+      ),
+    ).toBeInTheDocument()
+  })
+})
