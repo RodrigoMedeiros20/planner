@@ -82,6 +82,11 @@ export const en: typeof ptBR = {
       doing: 'Doing',
       done: 'Done',
     },
+    deadline: {
+      overdue: 'Overdue',
+      today: 'Due today',
+      soon: 'Due soon',
+    },
     recurrence: {
       none: 'Does not repeat',
       daily: 'Every day',

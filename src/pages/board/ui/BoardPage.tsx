@@ -12,10 +12,12 @@ import { routePaths } from '@/shared/config/routes'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { useNow } from '@/shared/lib/useNow'
 
 export function BoardPage() {
   const { t } = useTranslation()
   const { boardId = '' } = useParams()
+  const now = useNow()
 
   const { board, isLoading: isLoadingBoard } = useGetBoardsQuery(undefined, {
     selectFromResult: ({ data, isLoading }) => ({
@@ -148,6 +150,7 @@ export function BoardPage() {
             <li key={task.id}>
               <TaskRow
                 task={task}
+                now={now}
                 actions={<TaskActionsMenu task={task} insideBoard />}
                 style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
               />

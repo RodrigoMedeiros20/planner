@@ -4,14 +4,17 @@ import { CalendarDays } from 'lucide-react'
 import { formatTaskDue } from '../model/formatTaskDue'
 import type { Task } from '../model/task'
 import { TaskStatusBadge } from './TaskStatusBadge'
+import { getDeadlineStatus } from '../model/getDeadlineStatus'
+import { DeadlineBadge } from './DeadlineBadge'
 
 type TaskRowProps = {
   task: Task
+  now: Date
   actions?: ReactNode
   style?: CSSProperties
 }
 
-export function TaskRow({ task, actions, style }: TaskRowProps) {
+export function TaskRow({ task, now, actions, style }: TaskRowProps) {
   const { i18n } = useTranslation()
   const isDone = task.status === 'done'
 
@@ -31,6 +34,7 @@ export function TaskRow({ task, actions, style }: TaskRowProps) {
             <CalendarDays className="size-3.5" aria-hidden="true" />
             {formatTaskDue(task, i18n.language)}
           </span>
+          <DeadlineBadge status={getDeadlineStatus(task, now)} />
           <TaskStatusBadge status={task.status} />
         </div>
       </div>

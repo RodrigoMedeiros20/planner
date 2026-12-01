@@ -81,6 +81,11 @@ export const ptBR = {
       doing: 'Fazendo',
       done: 'Concluída',
     },
+    deadline: {
+      overdue: 'Atrasada',
+      today: 'Vence hoje',
+      soon: 'Perto de vencer',
+    },
     recurrence: {
       none: 'Não repete',
       daily: 'Todo dia',
