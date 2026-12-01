@@ -101,6 +101,7 @@ export const en: typeof ptBR = {
       createTitle: 'New task',
       editTitle: 'Edit task',
       description: 'Fill in the task details.',
+      descriptionInBoard: 'In the {{board}} board.',
       title: 'Title',
       board: 'Board',
       boardPlaceholder: 'Choose a board',
@@ -113,6 +114,8 @@ export const en: typeof ptBR = {
       status: 'Status',
       notes: 'Notes',
       create: 'Create task',
+      pickDate: 'Pick a date',
+      clearDate: 'Clear date',
       saveError: 'We could not save the task. Try again.',
       errors: {
         titleRequired: 'Give the task a title.',

@@ -32,6 +32,7 @@ import {
 } from '@/shared/ui/field'
 import { FormError } from '@/shared/ui/form-error'
 import { Input } from '@/shared/ui/input'
+import { DatePicker } from '@/shared/ui/date-picker'
 import {
   Select,
   SelectContent,
@@ -52,7 +53,7 @@ import { WeekdayPicker } from './WeekdayPicker'
 
 type TaskFormDialogProps = {
   task?: Task
-  defaultBoardId?: string
+  boardId?: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -72,11 +73,12 @@ export function TaskFormDialog({ open, ...props }: TaskFormDialogProps) {
 
 function TaskForm({
   task,
-  defaultBoardId = '',
+  boardId,
   onOpenChange,
 }: Omit<TaskFormDialogProps, 'open'>) {
   const { t } = useTranslation()
   const { data: boards = [] } = useGetBoardsQuery()
+  const currentBoard = boards.find((board) => board.id === boardId)
   const [createTask, createState] = useCreateTaskMutation()
   const [updateTask, updateState] = useUpdateTaskMutation()
   const [hasSaveError, setHasSaveError] = useState(false)
@@ -89,7 +91,7 @@ function TaskForm({
     formState: { errors },
   } = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
-    defaultValues: getDefaultTaskFormValues(task, defaultBoardId),
+    defaultValues: getDefaultTaskFormValues(task, boardId ?? ''),
   })
 
   const recurrence = useWatch({ control, name: 'recurrence' })
@@ -126,7 +128,11 @@ function TaskForm({
         <DialogTitle className="text-lg font-bold">
           {task ? t('tasks.form.editTitle') : t('tasks.form.createTitle')}
         </DialogTitle>
-        <DialogDescription>{t('tasks.form.description')}</DialogDescription>
+        <DialogDescription>
+          {currentBoard
+            ? t('tasks.form.descriptionInBoard', { board: currentBoard.name })
+            : t('tasks.form.description')}
+        </DialogDescription>
       </DialogHeader>
 
       <FieldGroup>
@@ -143,40 +149,46 @@ function TaskForm({
           <FieldError>{errorText(errors.title?.message)}</FieldError>
         </Field>
 
-        <Field data-invalid={!!errors.boardId}>
-          <FieldLabel htmlFor="task-board">{t('tasks.form.board')}</FieldLabel>
-          <Controller
-            control={control}
-            name="boardId"
-            render={({ field }) => (
-              <Select
-                name={field.name}
-                value={field.value}
-                onValueChange={field.onChange}
-              >
-                <SelectTrigger
-                  id="task-board"
-                  aria-invalid={!!errors.boardId}
-                  className="w-full data-[size=default]:h-11"
+        {!boardId && (
+          <Field data-invalid={!!errors.boardId}>
+            <FieldLabel htmlFor="task-board">
+              {t('tasks.form.board')}
+            </FieldLabel>
+            <Controller
+              control={control}
+              name="boardId"
+              render={({ field }) => (
+                <Select
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
                 >
-                  <SelectValue placeholder={t('tasks.form.boardPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  {boards.map((board) => (
-                    <SelectItem
-                      key={board.id}
-                      value={board.id}
-                      className="py-2"
-                    >
-                      {board.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          <FieldError>{errorText(errors.boardId?.message)}</FieldError>
-        </Field>
+                  <SelectTrigger
+                    id="task-board"
+                    aria-invalid={!!errors.boardId}
+                    className="w-full data-[size=default]:h-11"
+                  >
+                    <SelectValue
+                      placeholder={t('tasks.form.boardPlaceholder')}
+                    />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    {boards.map((board) => (
+                      <SelectItem
+                        key={board.id}
+                        value={board.id}
+                        className="py-2"
+                      >
+                        {board.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            <FieldError>{errorText(errors.boardId?.message)}</FieldError>
+          </Field>
+        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field data-invalid={!!errors.startDate}>
@@ -186,12 +198,19 @@ function TaskForm({
                 {t('common.optional')}
               </span>
             </FieldLabel>
-            <Input
-              id="task-start-date"
-              type="date"
-              {...register('startDate')}
-              aria-invalid={!!errors.startDate}
-              className="h-11"
+            <Controller
+              control={control}
+              name="startDate"
+              render={({ field }) => (
+                <DatePicker
+                  id="task-start-date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder={t('tasks.form.pickDate')}
+                  clearLabel={t('tasks.form.clearDate')}
+                  invalid={!!errors.startDate}
+                />
+              )}
             />
             <FieldError>{errorText(errors.startDate?.message)}</FieldError>
           </Field>
@@ -200,12 +219,18 @@ function TaskForm({
             <FieldLabel htmlFor="task-due-date">
               {t('tasks.form.dueDate')}
             </FieldLabel>
-            <Input
-              id="task-due-date"
-              type="date"
-              {...register('dueDate')}
-              aria-invalid={!!errors.dueDate}
-              className="h-11"
+            <Controller
+              control={control}
+              name="dueDate"
+              render={({ field }) => (
+                <DatePicker
+                  id="task-due-date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder={t('tasks.form.pickDate')}
+                  invalid={!!errors.dueDate}
+                />
+              )}
             />
             <FieldError>{errorText(errors.dueDate?.message)}</FieldError>
           </Field>

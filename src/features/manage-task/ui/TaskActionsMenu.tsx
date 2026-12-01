@@ -13,9 +13,13 @@ import { TaskFormDialog } from './TaskFormDialog'
 
 type TaskActionsMenuProps = {
   task: Task
+  insideBoard?: boolean
 }
 
-export function TaskActionsMenu({ task }: TaskActionsMenuProps) {
+export function TaskActionsMenu({
+  task,
+  insideBoard = false,
+}: TaskActionsMenuProps) {
   const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
 
@@ -46,6 +50,7 @@ export function TaskActionsMenu({ task }: TaskActionsMenuProps) {
 
       <TaskFormDialog
         task={task}
+        boardId={insideBoard ? task.board_id : undefined}
         open={isEditing}
         onOpenChange={setIsEditing}
       />

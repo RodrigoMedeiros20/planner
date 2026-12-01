@@ -96,7 +96,7 @@ export function BoardPage() {
               )}
             </div>
           </div>
-          <CreateTaskButton defaultBoardId={board.id} />
+          <CreateTaskButton boardId={board.id} />
         </div>
       </div>
 
@@ -148,7 +148,7 @@ export function BoardPage() {
             <li key={task.id}>
               <TaskRow
                 task={task}
-                actions={<TaskActionsMenu task={task} />}
+                actions={<TaskActionsMenu task={task} insideBoard />}
                 style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
               />
             </li>

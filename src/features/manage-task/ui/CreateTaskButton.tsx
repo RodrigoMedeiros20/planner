@@ -5,10 +5,10 @@ import { Button } from '@/shared/ui/button'
 import { TaskFormDialog } from './TaskFormDialog'
 
 type CreateTaskButtonProps = {
-  defaultBoardId?: string
+  boardId?: string
 }
 
-export function CreateTaskButton({ defaultBoardId }: CreateTaskButtonProps) {
+export function CreateTaskButton({ boardId }: CreateTaskButtonProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -22,11 +22,7 @@ export function CreateTaskButton({ defaultBoardId }: CreateTaskButtonProps) {
         <Plus aria-hidden="true" />
         {t('tasks.create')}
       </Button>
-      <TaskFormDialog
-        defaultBoardId={defaultBoardId}
-        open={open}
-        onOpenChange={setOpen}
-      />
+      <TaskFormDialog boardId={boardId} open={open} onOpenChange={setOpen} />
     </>
   )
 }

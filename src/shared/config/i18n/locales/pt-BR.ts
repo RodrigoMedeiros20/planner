@@ -100,6 +100,7 @@ export const ptBR = {
       createTitle: 'Nova tarefa',
       editTitle: 'Editar tarefa',
       description: 'Preencha os detalhes da tarefa.',
+      descriptionInBoard: 'No quadro {{board}}.',
       title: 'Título',
       board: 'Quadro',
       boardPlaceholder: 'Escolha um quadro',
@@ -112,6 +113,8 @@ export const ptBR = {
       status: 'Status',
       notes: 'Observação',
       create: 'Criar tarefa',
+      pickDate: 'Escolha uma data',
+      clearDate: 'Limpar data',
       saveError: 'Não foi possível salvar a tarefa. Tente de novo.',
       errors: {
         titleRequired: 'Dê um título à tarefa.',
