@@ -102,7 +102,7 @@ describe('when signed in', () => {
     renderApp('/')
 
     expect(
-      await screen.findByRole('heading', { name: 'Início' }),
+      await screen.findByRole('heading', { name: /rodrigo/i }),
     ).toBeInTheDocument()
   })
 
@@ -236,7 +236,7 @@ describe('when signed in', () => {
     renderApp('/sign-in')
 
     expect(
-      await screen.findByRole('heading', { name: 'Início' }),
+      await screen.findByRole('heading', { name: /rodrigo/i }),
     ).toBeInTheDocument()
   })
 
