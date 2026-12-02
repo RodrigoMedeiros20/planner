@@ -12,8 +12,33 @@ export const en: typeof ptBR = {
     dark: 'Dark mode',
   },
   home: {
-    title: 'Home',
-    description: 'Your tasks for today will show up here.',
+    greeting: {
+      morning: 'Good morning, {{name}}',
+      afternoon: 'Good afternoon, {{name}}',
+      evening: 'Good evening, {{name}}',
+    },
+    summary: {
+      label: 'Summary of the day',
+      overdue: 'Overdue',
+      today: 'Due today',
+      soon: 'Due soon',
+      doneToday: 'Done today',
+    },
+    sections: {
+      overdue: 'Overdue',
+      today: 'Today',
+      upcoming: 'Next days',
+    },
+    loadError: 'We could not load your tasks.',
+    noBoards: {
+      title: 'Start by creating a board',
+      description: 'Tasks live in boards, like "Studies" or "Work".',
+      action: 'Go to Boards',
+    },
+    empty: {
+      title: 'All caught up!',
+      description: 'No overdue tasks, nothing for today or the next days.',
+    },
   },
   boards: {
     title: 'Boards',

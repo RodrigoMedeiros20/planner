@@ -10,8 +10,35 @@ export const ptBR = {
     dark: 'Modo escuro',
   },
   home: {
-    title: 'Início',
-    description: 'Suas tarefas do dia vão aparecer aqui.',
+    greeting: {
+      morning: 'Bom dia, {{name}}',
+      afternoon: 'Boa tarde, {{name}}',
+      evening: 'Boa noite, {{name}}',
+    },
+    summary: {
+      label: 'Resumo do dia',
+      overdue: 'Atrasadas',
+      today: 'Para hoje',
+      soon: 'Perto de vencer',
+      doneToday: 'Concluídas hoje',
+    },
+    sections: {
+      overdue: 'Atrasadas',
+      today: 'Hoje',
+      upcoming: 'Próximos dias',
+    },
+    loadError: 'Não foi possível carregar suas tarefas.',
+    noBoards: {
+      title: 'Comece criando um quadro',
+      description:
+        'As tarefas ficam organizadas em quadros, como "Estudos" ou "Trabalho".',
+      action: 'Ir para Quadros',
+    },
+    empty: {
+      title: 'Tudo em dia!',
+      description:
+        'Nenhuma tarefa atrasada, para hoje ou para os próximos dias.',
+    },
   },
   boards: {
     title: 'Quadros',
