@@ -48,6 +48,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -69,6 +70,7 @@ export type Database = {
       tasks: {
         Row: {
           board_id: string
+          completed_at: string | null
           created_at: string
           due_date: string
           due_soon_hours: number | null
@@ -83,8 +85,10 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           board_id: string
+          completed_at?: string | null
           created_at?: string
           due_date: string
           due_soon_hours?: number | null
@@ -101,6 +105,7 @@ export type Database = {
         }
         Update: {
           board_id?: string
+          completed_at?: string | null
           created_at?: string
           due_date?: string
           due_soon_hours?: number | null
