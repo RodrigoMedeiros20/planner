@@ -77,6 +77,7 @@ export const en: typeof ptBR = {
   },
   tasks: {
     create: 'New task',
+    markDone: 'Complete "{{title}}"',
     status: {
       todo: 'To do',
       doing: 'Doing',
@@ -142,6 +143,7 @@ export const en: typeof ptBR = {
       restored: 'Task "{{title}}" restored.',
       deleteError: 'We could not delete the task. Try again.',
       restoreError: 'We could not undo the deletion.',
+      statusError: 'We could not update the task. Try again.',
     },
   },
   settings: {

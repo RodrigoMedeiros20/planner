@@ -76,6 +76,7 @@ export const ptBR = {
   },
   tasks: {
     create: 'Nova tarefa',
+    markDone: 'Concluir "{{title}}"',
     status: {
       todo: 'A fazer',
       doing: 'Fazendo',
@@ -141,6 +142,7 @@ export const ptBR = {
       restored: 'Tarefa "{{title}}" restaurada.',
       deleteError: 'Não foi possível excluir a tarefa. Tente de novo.',
       restoreError: 'Não foi possível desfazer a exclusão.',
+      statusError: 'Não foi possível atualizar a tarefa. Tente de novo.',
     },
   },
   settings: {
