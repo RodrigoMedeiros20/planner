@@ -4,6 +4,8 @@ export {
   useGetBoardTasksQuery,
   useRestoreTaskMutation,
   useUpdateTaskMutation,
+  useGetTasksQuery,
+  useSetTaskStatusMutation,
 } from './api/taskApi'
 export { formatTaskDue } from './model/formatTaskDue'
 export {

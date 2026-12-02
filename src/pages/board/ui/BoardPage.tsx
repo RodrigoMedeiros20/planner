@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useNow } from '@/shared/lib/useNow'
+import { TaskDoneCheckbox } from '@/features/toggle-task-done'
 
 export function BoardPage() {
   const { t } = useTranslation()
@@ -151,6 +152,7 @@ export function BoardPage() {
               <TaskRow
                 task={task}
                 now={now}
+                leading={<TaskDoneCheckbox task={task} />}
                 actions={<TaskActionsMenu task={task} insideBoard />}
                 style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
               />

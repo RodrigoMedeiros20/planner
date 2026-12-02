@@ -21,7 +21,7 @@ export type Task = Omit<Tables<'tasks'>, 'status' | 'recurrence'> & {
 
 export type TaskInput = Omit<
   Task,
-  'id' | 'user_id' | 'created_at' | 'updated_at'
+  'id' | 'user_id' | 'created_at' | 'updated_at' | 'completed_at'
 >
 
 function isTaskStatus(value: string): value is TaskStatus {
