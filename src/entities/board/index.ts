@@ -13,3 +13,4 @@ export {
 } from './model/board'
 export { BoardCard } from './ui/BoardCard'
 export { BoardCardSkeleton } from './ui/BoardCardSkeleton'
+export { BoardTag } from './ui/BoardTag'
