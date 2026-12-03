@@ -4,6 +4,7 @@ import {
   taskStatuses,
   type Task,
   type TaskInput,
+  type TaskStatus,
 } from '@/entities/task'
 
 export const taskFormErrors = [
@@ -44,6 +45,7 @@ export type TaskFormValues = z.infer<typeof taskFormSchema>
 export function getDefaultTaskFormValues(
   task: Task | undefined,
   boardId: string,
+  status: TaskStatus = 'todo',
 ): TaskFormValues {
   if (!task) {
     return {
@@ -55,7 +57,7 @@ export function getDefaultTaskFormValues(
       dueSoonHours: 'default',
       recurrence: 'none',
       recurrenceDays: [],
-      status: 'todo',
+      status,
       notes: '',
     }
   }

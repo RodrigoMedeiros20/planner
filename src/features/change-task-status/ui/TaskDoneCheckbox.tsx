@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { useSetTaskStatusMutation, type Task } from '@/entities/task'
+import type { Task } from '@/entities/task'
+import { useChangeTaskStatus } from '../model/useChangeTaskStatus'
 
 type TaskDoneCheckboxProps = {
   task: Pick<Task, 'id' | 'title' | 'status'>
@@ -8,26 +8,15 @@ type TaskDoneCheckboxProps = {
 
 export function TaskDoneCheckbox({ task }: TaskDoneCheckboxProps) {
   const { t } = useTranslation()
-  const [setTaskStatus] = useSetTaskStatusMutation()
+  const changeTaskStatus = useChangeTaskStatus()
   const isDone = task.status === 'done'
-
-  async function toggle() {
-    try {
-      await setTaskStatus({
-        id: task.id,
-        status: isDone ? 'todo' : 'done',
-      }).unwrap()
-    } catch {
-      toast.error(t('tasks.toast.statusError'))
-    }
-  }
 
   return (
     <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
       <input
         type="checkbox"
         checked={isDone}
-        onChange={toggle}
+        onChange={() => changeTaskStatus(task.id, isDone ? 'todo' : 'done')}
         aria-label={t('tasks.markDone', { title: task.title })}
         className="peer sr-only"
       />

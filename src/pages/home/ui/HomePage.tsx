@@ -10,7 +10,10 @@ import {
   type Task,
 } from '@/entities/task'
 import { CreateTaskButton, TaskActionsMenu } from '@/features/manage-task'
-import { TaskDoneCheckbox } from '@/features/toggle-task-done'
+import {
+  TaskDoneCheckbox,
+  MoveTaskMenuItems,
+} from '@/features/change-task-status'
 import { routePaths } from '@/shared/config/routes'
 import { useNow } from '@/shared/lib/useNow'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -127,7 +130,11 @@ export function HomePage() {
             now={now}
             leading={<TaskDoneCheckbox task={task} />}
             context={board && <BoardTag board={board} />}
-            actions={<TaskActionsMenu task={task} />}
+            actions={
+              <TaskActionsMenu task={task}>
+                <MoveTaskMenuItems task={task} />
+              </TaskActionsMenu>
+            }
             style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
           />
         </li>

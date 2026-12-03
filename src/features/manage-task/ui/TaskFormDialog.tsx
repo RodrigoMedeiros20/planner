@@ -11,6 +11,7 @@ import {
   useCreateTaskMutation,
   useUpdateTaskMutation,
   type Task,
+  type TaskStatus,
 } from '@/entities/task'
 import { Button } from '@/shared/ui/button'
 import {
@@ -55,6 +56,7 @@ type TaskFormDialogProps = {
   task?: Task
   boardId?: string
   open: boolean
+  status?: TaskStatus
   onOpenChange: (open: boolean) => void
 }
 
@@ -75,6 +77,7 @@ function TaskForm({
   task,
   boardId,
   onOpenChange,
+  status,
 }: Omit<TaskFormDialogProps, 'open'>) {
   const { t } = useTranslation()
   const { data: boards = [] } = useGetBoardsQuery()
@@ -91,7 +94,7 @@ function TaskForm({
     formState: { errors },
   } = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
-    defaultValues: getDefaultTaskFormValues(task, boardId ?? ''),
+    defaultValues: getDefaultTaskFormValues(task, boardId ?? '', status),
   })
 
   const recurrence = useWatch({ control, name: 'recurrence' })

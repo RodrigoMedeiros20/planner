@@ -276,3 +276,183 @@ describe('deleting a task', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('board columns', () => {
+  function column(name: string) {
+    return screen.getByRole('region', { name })
+  }
+
+  beforeEach(() => {
+    db.tasks = [
+      reduxTask,
+      {
+        ...reduxTask,
+        id: 't2',
+        title: 'Ler docs do RTK Query',
+        status: 'doing',
+      },
+      { ...reduxTask, id: 't3', title: 'Instalar Redux', status: 'done' },
+    ]
+  })
+
+  it('groups the tasks by status', async () => {
+    renderApp('/boards/b1')
+
+    await screen.findByText('Estudar Redux Toolkit')
+    expect(
+      within(column('A fazer')).getByText('Estudar Redux Toolkit'),
+    ).toBeInTheDocument()
+    expect(
+      within(column('Fazendo')).getByText('Ler docs do RTK Query'),
+    ).toBeInTheDocument()
+    expect(
+      within(column('Concluída')).getByText('Instalar Redux'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Fazendo 1' })).toBeInTheDocument()
+  })
+
+  it('moves a task to another column from its menu', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Ações da tarefa Estudar Redux Toolkit',
+      }),
+    )
+    await user.click(
+      await screen.findByRole('menuitemradio', { name: 'Fazendo' }),
+    )
+
+    await waitFor(() =>
+      expect(
+        within(column('Fazendo')).getByText('Estudar Redux Toolkit'),
+      ).toBeInTheDocument(),
+    )
+    expect(db.tasks[0]).toMatchObject({ status: 'doing' })
+    expect(
+      within(column('A fazer')).getByText('Nenhuma tarefa aqui.'),
+    ).toBeInTheDocument()
+  })
+
+  it('moves a task to done when it is checked', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: 'Concluir "Ler docs do RTK Query"',
+      }),
+    )
+
+    await waitFor(() =>
+      expect(
+        within(column('Concluída')).getByText('Ler docs do RTK Query'),
+      ).toBeInTheDocument(),
+    )
+  })
+
+  it('creates a task right in a column', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Adicionar tarefa em Fazendo',
+      }),
+    )
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nova tarefa' })
+    expect(within(dialog).getByRole('radio', { name: 'Fazendo' })).toBeChecked()
+  })
+})
+
+describe('board columns', () => {
+  function column(name: string) {
+    return screen.getByRole('region', { name })
+  }
+
+  beforeEach(() => {
+    db.tasks = [
+      reduxTask,
+      {
+        ...reduxTask,
+        id: 't2',
+        title: 'Ler docs do RTK Query',
+        status: 'doing',
+      },
+      { ...reduxTask, id: 't3', title: 'Instalar Redux', status: 'done' },
+    ]
+  })
+
+  it('groups the tasks by status', async () => {
+    renderApp('/boards/b1')
+
+    await screen.findByText('Estudar Redux Toolkit')
+    expect(
+      within(column('A fazer')).getByText('Estudar Redux Toolkit'),
+    ).toBeInTheDocument()
+    expect(
+      within(column('Fazendo')).getByText('Ler docs do RTK Query'),
+    ).toBeInTheDocument()
+    expect(
+      within(column('Concluída')).getByText('Instalar Redux'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Fazendo 1' })).toBeInTheDocument()
+  })
+
+  it('moves a task to another column from its menu', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Ações da tarefa Estudar Redux Toolkit',
+      }),
+    )
+    await user.click(
+      await screen.findByRole('menuitemradio', { name: 'Fazendo' }),
+    )
+
+    await waitFor(() =>
+      expect(
+        within(column('Fazendo')).getByText('Estudar Redux Toolkit'),
+      ).toBeInTheDocument(),
+    )
+    expect(db.tasks[0]).toMatchObject({ status: 'doing' })
+    expect(
+      within(column('A fazer')).getByText('Nenhuma tarefa aqui.'),
+    ).toBeInTheDocument()
+  })
+
+  it('moves a task to done when it is checked', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: 'Concluir "Ler docs do RTK Query"',
+      }),
+    )
+
+    await waitFor(() =>
+      expect(
+        within(column('Concluída')).getByText('Ler docs do RTK Query'),
+      ).toBeInTheDocument(),
+    )
+  })
+
+  it('creates a task right in a column', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Adicionar tarefa em Fazendo',
+      }),
+    )
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nova tarefa' })
+    expect(within(dialog).getByRole('radio', { name: 'Fazendo' })).toBeChecked()
+  })
+})

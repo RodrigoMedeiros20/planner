@@ -13,6 +13,7 @@ type TaskRowProps = {
   leading?: ReactNode
   context?: ReactNode
   actions?: ReactNode
+  showStatus?: boolean
   style?: CSSProperties
 }
 
@@ -22,6 +23,7 @@ export function TaskRow({
   leading,
   context,
   actions,
+  showStatus = true,
   style,
 }: TaskRowProps) {
   const { i18n } = useTranslation()
@@ -34,11 +36,11 @@ export function TaskRow({
     >
       {leading}
       <div className="flex min-w-0 flex-1 flex-col gap-1 py-1 pl-1">
-        <h2
-          className={`truncate text-[15px] font-semibold transition-[opacity,color] duration-300 ${isDone ? 'text-muted-foreground line-through opacity-70' : ''}`}
+        <h3
+          className={`line-camp-2 text-[15px] font-semibold break-words transition-[opacity,color] duration-300 ${isDone ? 'text-muted-foreground line-through opacity-70' : ''}`}
         >
           {task.title}
-        </h2>
+        </h3>
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {context}
           <span className="flex items-center gap-1.5">
@@ -46,7 +48,9 @@ export function TaskRow({
             {formatTaskDue(task, i18n.language, now)}
           </span>
           <DeadlineBadge status={getDeadlineStatus(task, now)} />
-          {task.status === 'doing' && <TaskStatusBadge status="doing" />}
+          {showStatus && task.status === 'doing' && (
+            <TaskStatusBadge status="doing" />
+          )}
         </div>
       </div>
       {actions}

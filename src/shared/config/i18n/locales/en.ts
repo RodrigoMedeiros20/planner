@@ -85,6 +85,8 @@ export const en: typeof ptBR = {
   },
   board: {
     loadError: 'We could not load the tasks of this board.',
+    columnsLabel: 'Board columns',
+    columnEmpty: 'No tasks here.',
     taskCount_zero: 'No tasks',
     taskCount_one: '{{count}} task',
     taskCount_other: '{{count}} tasks',
@@ -102,6 +104,7 @@ export const en: typeof ptBR = {
   },
   tasks: {
     create: 'New task',
+    createIn: 'Add task to {{status}}',
     markDone: 'Complete "{{title}}"',
     status: {
       todo: 'To do',
@@ -159,6 +162,7 @@ export const en: typeof ptBR = {
     actions: {
       label: 'Actions for task {{title}}',
       edit: 'Edit',
+      moveTo: 'Move to',
       delete: 'Delete',
     },
     toast: {
