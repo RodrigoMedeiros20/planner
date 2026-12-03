@@ -2,18 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, CircleAlert, ListTodo, RotateCw } from 'lucide-react'
 import { boardColorClasses, useGetBoardsQuery } from '@/entities/board'
-import {
-  TaskRow,
-  TaskRowSkeleton,
-  useGetBoardTasksQuery,
-} from '@/entities/task'
-import { CreateTaskButton, TaskActionsMenu } from '@/features/manage-task'
+import { TaskRowSkeleton, useGetBoardTasksQuery } from '@/entities/task'
+import { CreateTaskButton } from '@/features/manage-task'
 import { routePaths } from '@/shared/config/routes'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useNow } from '@/shared/lib/useNow'
-import { TaskDoneCheckbox } from '@/features/change-task-status'
+import { BoardColumns } from './BoardColumns'
 
 export function BoardPage() {
   const { t } = useTranslation()
@@ -146,19 +142,7 @@ export function BoardPage() {
       )}
 
       {tasks && tasks.length > 0 && (
-        <ul className="flex flex-col gap-2.5">
-          {tasks.map((task, index) => (
-            <li key={task.id}>
-              <TaskRow
-                task={task}
-                now={now}
-                leading={<TaskDoneCheckbox task={task} />}
-                actions={<TaskActionsMenu task={task} insideBoard />}
-                style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
-              />
-            </li>
-          ))}
-        </ul>
+        <BoardColumns boardId={board.id} tasks={tasks} now={now} />
       )}
     </section>
   )

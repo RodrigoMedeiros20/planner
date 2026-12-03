@@ -86,6 +86,8 @@ export const ptBR = {
   },
   board: {
     loadError: 'Não foi possível carregar as tarefas deste quadro.',
+    columnsLabel: 'Colunas do quadro',
+    columnEmpty: 'Nenhuma tarefa aqui.',
     taskCount_zero: 'Nenhuma tarefa',
     taskCount_one: '{{count}} tarefa',
     taskCount_other: '{{count}} tarefas',
@@ -103,6 +105,7 @@ export const ptBR = {
   },
   tasks: {
     create: 'Nova tarefa',
+    createIn: 'Adicionar tarefa em {{status}}',
     markDone: 'Concluir "{{title}}"',
     status: {
       todo: 'A fazer',
@@ -160,6 +163,7 @@ export const ptBR = {
     actions: {
       label: 'Ações da tarefa {{title}}',
       edit: 'Editar',
+      moveTo: 'Mover para',
       delete: 'Excluir',
     },
     toast: {
