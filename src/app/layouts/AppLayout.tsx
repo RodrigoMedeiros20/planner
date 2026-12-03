@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useAnimateOnLanguageChange } from '@/features/change-language'
-import { useTheme } from '@/features/toggle-theme'
+import { useTheme } from '@/features/change-theme'
 import { BottomNav } from '@/widgets/bottom-nav'
 import { Sidebar } from '@/widgets/sidebar'
 import { Toaster } from '@/shared/ui/sonner'

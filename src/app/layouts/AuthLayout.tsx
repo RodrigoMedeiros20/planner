@@ -4,7 +4,7 @@ import {
   LanguageSelect,
   useAnimateOnLanguageChange,
 } from '@/features/change-language'
-import { ThemeToggle, useTheme } from '@/features/toggle-theme'
+import { ThemeToggle, useTheme } from '@/features/change-theme'
 import { Logo } from '@/shared/ui/logo'
 
 export function AuthLayout() {
