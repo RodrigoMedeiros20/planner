@@ -10,7 +10,7 @@ import {
   type Task,
 } from '@/entities/task'
 import { CreateTaskButton, TaskActionsMenu } from '@/features/manage-task'
-import { TaskDoneCheckbox } from '@/features/toggle-task-done'
+import { TaskDoneCheckbox } from '@/features/change-task-status'
 import { routePaths } from '@/shared/config/routes'
 import { useNow } from '@/shared/lib/useNow'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'

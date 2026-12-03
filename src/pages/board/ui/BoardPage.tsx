@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useNow } from '@/shared/lib/useNow'
-import { TaskDoneCheckbox } from '@/features/toggle-task-done'
+import { TaskDoneCheckbox } from '@/features/change-task-status'
 
 export function BoardPage() {
   const { t } = useTranslation()
