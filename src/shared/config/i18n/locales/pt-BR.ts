@@ -180,6 +180,16 @@ export const ptBR = {
     title: 'Configurações',
     description: 'Ajuste o Planner do seu jeito.',
     language: 'Idioma',
+    sections: {
+      appearance: 'Aparência',
+    },
+    theme: {
+      label: 'Tema',
+      light: 'Claro',
+      dark: 'Escuro',
+      system: 'Sistema',
+      systemHint: 'Em "Sistema", o Planner segue o tema do seu dispositivo.',
+    },
   },
   common: {
     loading: 'Carregando...',

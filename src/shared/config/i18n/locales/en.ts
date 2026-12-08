@@ -179,6 +179,16 @@ export const en: typeof ptBR = {
     title: 'Settings',
     description: 'Make Planner work your way.',
     language: 'Language',
+    sections: {
+      appearance: 'Appearance',
+    },
+    theme: {
+      label: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System',
+      systemHint: 'With "System", Planner follows the theme of your device.',
+    },
   },
   common: {
     loading: 'Loading...',
