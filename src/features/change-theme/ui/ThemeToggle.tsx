@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
-import type { Theme } from '../model/useTheme'
+import type { Theme } from '../model/themeStore'
 
 type ThemeToggleProps = {
   theme: Theme

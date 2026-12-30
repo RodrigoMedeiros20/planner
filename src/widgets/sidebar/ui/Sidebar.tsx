@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router'
 import { SignOutButton } from '@/features/auth'
 import { Logo } from '@/shared/ui/logo'
-import { ThemeToggle, type Theme } from '@/features/toggle-theme'
+import { ThemeToggle, type Theme } from '@/features/change-theme'
 import { navItems } from '@/shared/config/navigation'
 import { useTranslation } from 'react-i18next'
 

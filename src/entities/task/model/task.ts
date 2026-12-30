@@ -14,6 +14,12 @@ export type TaskRecurrence = (typeof taskRecurrences)[number]
 
 export const dueSoonHourOptions = [1, 3, 24, 48, 168] as const
 
+export type DueSoonHours = (typeof dueSoonHourOptions)[number]
+
+export function isDueSoonHours(value: unknown): value is DueSoonHours {
+  return dueSoonHourOptions.some((option) => option === value)
+}
+
 export type Task = Omit<Tables<'tasks'>, 'status' | 'recurrence'> & {
   status: TaskStatus
   recurrence: TaskRecurrence

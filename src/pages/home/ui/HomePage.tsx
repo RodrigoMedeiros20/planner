@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { CircleAlert, LayoutGrid, PartyPopper, RotateCw } from 'lucide-react'
 import { BoardTag, useGetBoardsQuery } from '@/entities/board'
 import { getUserName, useSession } from '@/entities/session'
+import { useDefaultDueSoonHours } from '@/entities/user-settings'
 import {
   TaskRow,
   TaskRowSkeleton,
@@ -30,6 +31,7 @@ export function HomePage() {
   const now = useNow()
   const boards = useGetBoardsQuery()
   const tasks = useGetTasksQuery()
+  const defaultDueSoonHours = useDefaultDueSoonHours()
 
   const isLoading = boards.isLoading || tasks.isLoading
   const isError = boards.isError || tasks.isError
@@ -116,6 +118,7 @@ export function HomePage() {
   const { overdue, today, upcoming, summary } = groupHomeTasks(
     tasks.data ?? [],
     now,
+    defaultDueSoonHours,
   )
   const isEmpty = overdue.length + today.length + upcoming.length === 0
 
@@ -128,6 +131,7 @@ export function HomePage() {
           <TaskRow
             task={task}
             now={now}
+            defaultDueSoonHours={defaultDueSoonHours}
             leading={<TaskDoneCheckbox task={task} />}
             context={board && <BoardTag board={board} />}
             actions={

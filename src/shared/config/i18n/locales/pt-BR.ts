@@ -125,7 +125,7 @@ export const ptBR = {
       monthly: 'Todo mês',
     },
     dueSoon: {
-      default: 'Padrão (1 dia)',
+      default: 'Padrão ({{label}})',
       '1': '1 hora',
       '3': '3 horas',
       '24': '1 dia',
@@ -180,6 +180,22 @@ export const ptBR = {
     title: 'Configurações',
     description: 'Ajuste o Planner do seu jeito.',
     language: 'Idioma',
+    sections: {
+      appearance: 'Aparência',
+      tasks: 'Tarefas',
+    },
+    theme: {
+      label: 'Tema',
+      light: 'Claro',
+      dark: 'Escuro',
+      system: 'Sistema',
+      systemHint: 'Em "Sistema", o Planner segue o tema do seu dispositivo.',
+    },
+    dueSoon: {
+      label: 'Perto de vencer quando faltar',
+      hint: 'Vale para as tarefas sem um aviso próprio. No formulário, cada tarefa ainda pode ter o seu.',
+      saveError: 'Não foi possível salvar a preferência. Tente de novo.',
+    },
   },
   common: {
     loading: 'Carregando...',

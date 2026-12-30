@@ -124,7 +124,7 @@ export const en: typeof ptBR = {
       monthly: 'Every month',
     },
     dueSoon: {
-      default: 'Default (1 day)',
+      default: 'Default ({{label}})',
       '1': '1 hour',
       '3': '3 hours',
       '24': '1 day',
@@ -179,6 +179,22 @@ export const en: typeof ptBR = {
     title: 'Settings',
     description: 'Make Planner work your way.',
     language: 'Language',
+    sections: {
+      appearance: 'Appearance',
+      tasks: 'Tasks',
+    },
+    theme: {
+      label: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System',
+      systemHint: 'With "System", Planner follows the theme of your device.',
+    },
+    dueSoon: {
+      label: 'Due soon when there is',
+      hint: 'Applies to tasks without their own setting. Each task can still have its own in the form.',
+      saveError: 'We could not save your preference. Try again.',
+    },
   },
   common: {
     loading: 'Loading...',

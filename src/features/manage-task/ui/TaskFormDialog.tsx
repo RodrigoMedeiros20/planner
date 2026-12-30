@@ -6,6 +6,8 @@ import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { useGetBoardsQuery } from '@/entities/board'
 import {
+  DEFAULT_DUE_SOON_HOURS,
+  isDueSoonHours,
   dueSoonHourOptions,
   taskRecurrences,
   useCreateTaskMutation,
@@ -13,6 +15,7 @@ import {
   type Task,
   type TaskStatus,
 } from '@/entities/task'
+import { useDefaultDueSoonHours } from '@/entities/user-settings'
 import { Button } from '@/shared/ui/button'
 import {
   Dialog,
@@ -82,6 +85,10 @@ function TaskForm({
   const { t } = useTranslation()
   const { data: boards = [] } = useGetBoardsQuery()
   const currentBoard = boards.find((board) => board.id === boardId)
+  const savedDueSoonHours = useDefaultDueSoonHours()
+  const defaultDueSoonHours = isDueSoonHours(savedDueSoonHours)
+    ? savedDueSoonHours
+    : DEFAULT_DUE_SOON_HOURS
   const [createTask, createState] = useCreateTaskMutation()
   const [updateTask, updateState] = useUpdateTaskMutation()
   const [hasSaveError, setHasSaveError] = useState(false)
@@ -274,7 +281,9 @@ function TaskForm({
                   </SelectTrigger>
                   <SelectContent position="popper">
                     <SelectItem value="default" className="py-2">
-                      {t('tasks.dueSoon.default')}
+                      {t('tasks.dueSoon.default', {
+                        label: t(`tasks.dueSoon.${defaultDueSoonHours}`),
+                      })}
                     </SelectItem>
                     {dueSoonHourOptions.map((hours) => (
                       <SelectItem
