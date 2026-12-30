@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TaskRow, taskStatuses, type Task } from '@/entities/task'
+import { useDefaultDueSoonHours } from '@/entities/user-settings'
 import {
   MoveTaskMenuItems,
   TaskDoneCheckbox,
@@ -17,6 +18,7 @@ type BoardColumnsProps = {
 
 export function BoardColumns({ boardId, tasks, now }: BoardColumnsProps) {
   const { t } = useTranslation()
+  const defaultDueSoonHours = useDefaultDueSoonHours()
   const groups = groupTasksByStatus(tasks)
 
   return (
@@ -57,6 +59,7 @@ export function BoardColumns({ boardId, tasks, now }: BoardColumnsProps) {
                     <TaskRow
                       task={task}
                       now={now}
+                      defaultDueSoonHours={defaultDueSoonHours}
                       showStatus={false}
                       leading={<TaskDoneCheckbox task={task} />}
                       actions={

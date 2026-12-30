@@ -10,6 +10,7 @@ import { TaskStatusBadge } from './TaskStatusBadge'
 type TaskRowProps = {
   task: Task
   now: Date
+  defaultDueSoonHours?: number
   leading?: ReactNode
   context?: ReactNode
   actions?: ReactNode
@@ -20,6 +21,7 @@ type TaskRowProps = {
 export function TaskRow({
   task,
   now,
+  defaultDueSoonHours,
   leading,
   context,
   actions,
@@ -47,7 +49,9 @@ export function TaskRow({
             <CalendarDays className="size-3.5" aria-hidden="true" />
             {formatTaskDue(task, i18n.language, now)}
           </span>
-          <DeadlineBadge status={getDeadlineStatus(task, now)} />
+          <DeadlineBadge
+            status={getDeadlineStatus(task, now, defaultDueSoonHours)}
+          />
           {showStatus && task.status === 'doing' && (
             <TaskStatusBadge status="doing" />
           )}
