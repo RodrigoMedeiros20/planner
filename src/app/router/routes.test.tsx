@@ -15,6 +15,7 @@ const db = vi.hoisted((): FakeDatabase => ({
   session: null,
   boards: [],
   tasks: [],
+  user_settings: [],
   errors: {},
 }))
 

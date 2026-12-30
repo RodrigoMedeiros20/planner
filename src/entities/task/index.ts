@@ -15,12 +15,14 @@ export {
 } from './model/getDeadlineStatus'
 export {
   dueSoonHourOptions,
+  isDueSoonHours,
   taskRecurrences,
   taskStatuses,
   type Task,
   type TaskInput,
   type TaskRecurrence,
   type TaskStatus,
+  type DueSoonHours,
 } from './model/task'
 export { TaskRow } from './ui/TaskRow'
 export { TaskRowSkeleton } from './ui/TaskRowSkeleton'

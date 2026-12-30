@@ -7,7 +7,7 @@ export type ApiError = {
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: fakeBaseQuery<ApiError>(),
-  tagTypes: ['Board', 'Task'],
+  tagTypes: ['Board', 'Task', 'UserSettings'],
   refetchOnFocus: true,
   refetchOnReconnect: true,
   endpoints: () => ({}),

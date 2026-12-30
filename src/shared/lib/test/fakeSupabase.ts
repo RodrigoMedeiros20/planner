@@ -1,8 +1,8 @@
 import type { Session } from '@supabase/supabase-js'
 import { vi } from 'vitest'
 
-type TableName = 'boards' | 'tasks'
-type Row = { id: string } & Record<string, unknown>
+type TableName = 'boards' | 'tasks' | 'user_settings'
+type Row = Record<string, unknown>
 type QueryError = { message: string }
 type QueryResult = { data: Row[] | null; error: QueryError | null }
 
@@ -10,6 +10,7 @@ export type FakeDatabase = {
   session: Session | null
   boards: Row[]
   tasks: Row[]
+  user_settings: Row[]
   errors: Partial<Record<TableName, QueryError>>
 }
 
@@ -18,7 +19,7 @@ export const fakeSession = {
 } as Session
 
 export function createEmptyDatabase(): FakeDatabase {
-  return { session: null, boards: [], tasks: [], errors: {} }
+  return { session: null, boards: [], tasks: [], user_settings: [], errors: {} }
 }
 
 export function resetDatabase(db: FakeDatabase) {
@@ -28,7 +29,7 @@ export function resetDatabase(db: FakeDatabase) {
 // An in-memory stand-in for the Supabase query builder, used only in tests.
 export function createFakeSupabase(db: FakeDatabase) {
   function from(table: TableName) {
-    let action: 'select' | 'insert' | 'update' | 'delete' = 'select'
+    let action: 'select' | 'insert' | 'update' | 'upsert' | 'delete' = 'select'
     let values: Record<string, unknown> = {}
     const filters: Record<string, unknown> = {}
 
@@ -42,6 +43,13 @@ export function createFakeSupabase(db: FakeDatabase) {
       if (action === 'insert') {
         const row = { id: `${table[0]}${db[table].length + 1}`, ...values }
         db[table] = [...db[table], row]
+        return { data: [row], error: null }
+      }
+
+      if (action === 'upsert') {
+        const [current] = db[table]
+        const row = { ...current, ...values }
+        db[table] = [row]
         return { data: [row], error: null }
       }
 
@@ -74,6 +82,11 @@ export function createFakeSupabase(db: FakeDatabase) {
         values = changes
         return query
       },
+      upsert(newValues: Record<string, unknown>) {
+        action = 'upsert'
+        values = newValues
+        return query
+      },
       delete() {
         action = 'delete'
         return query
@@ -83,6 +96,10 @@ export function createFakeSupabase(db: FakeDatabase) {
         return query
       },
       async single() {
+        const { data, error } = run()
+        return { data: data?.[0] ?? null, error }
+      },
+      async maybeSingle() {
         const { data, error } = run()
         return { data: data?.[0] ?? null, error }
       },
