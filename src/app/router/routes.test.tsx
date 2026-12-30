@@ -215,6 +215,43 @@ describe('when signed in', () => {
     ).toBeInTheDocument()
   })
 
+  it('keeps the form open with an error when a board cannot be saved', async () => {
+    const user = userEvent.setup()
+    renderApp('/boards')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo quadro' }))
+    await user.type(screen.getByLabelText('Nome'), 'Estudos')
+    db.errors.boards = { message: 'network error' }
+    await user.click(screen.getByRole('button', { name: 'Criar quadro' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Não foi possível salvar o quadro.',
+    )
+    expect(screen.getByLabelText('Nome')).toHaveValue('Estudos')
+  })
+
+  it('shows an error when a board cannot be deleted', async () => {
+    db.boards = [{ id: 'b1', name: 'Estudos', color: 'sky' }]
+    const user = userEvent.setup()
+    renderApp('/boards')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações do quadro Estudos' }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }))
+    db.errors.boards = { message: 'network error' }
+    await user.click(
+      await screen.findByRole('button', { name: 'Excluir quadro' }),
+    )
+
+    const dialog = screen.getByRole('alertdialog')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Não foi possível excluir o quadro.',
+    )
+    expect(db.boards).toHaveLength(1)
+  })
+
   it('shows an error and lets the user try again', async () => {
     db.errors.boards = { message: 'network error' }
     const user = userEvent.setup()
