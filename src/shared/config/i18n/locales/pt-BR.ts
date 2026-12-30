@@ -85,6 +85,7 @@ export const ptBR = {
     },
   },
   board: {
+    boardLoadError: 'Não foi possível carregar este quadro.',
     loadError: 'Não foi possível carregar as tarefas deste quadro.',
     columnsLabel: 'Colunas do quadro',
     columnEmpty: 'Nenhuma tarefa aqui.',

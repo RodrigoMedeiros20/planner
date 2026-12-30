@@ -84,6 +84,7 @@ export const en: typeof ptBR = {
     },
   },
   board: {
+    boardLoadError: 'We could not load this board.',
     loadError: 'We could not load the tasks of this board.',
     columnsLabel: 'Board columns',
     columnEmpty: 'No tasks here.',

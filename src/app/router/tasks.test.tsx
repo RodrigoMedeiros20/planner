@@ -116,6 +116,24 @@ describe('board page', () => {
       await screen.findByRole('heading', { name: 'Quadro não encontrado' }),
     ).toBeInTheDocument()
   })
+
+  it('offers to try again when the board cannot be loaded', async () => {
+    db.errors.boards = { message: 'network error' }
+    const user = userEvent.setup()
+    renderApp('/boards/b1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar este quadro.',
+    )
+    expect(screen.queryByText('Quadro não encontrado')).not.toBeInTheDocument()
+
+    db.errors.boards = undefined
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Estudos', level: 1 }),
+    ).toBeInTheDocument()
+  })
 })
 
 describe('task form', () => {

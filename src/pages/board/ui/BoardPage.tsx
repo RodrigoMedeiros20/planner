@@ -16,12 +16,19 @@ export function BoardPage() {
   const { boardId = '' } = useParams()
   const now = useNow()
 
-  const { board, isLoading: isLoadingBoard } = useGetBoardsQuery(undefined, {
-    selectFromResult: ({ data, isLoading }) => ({
+  const {
+    board,
+    isLoading: isLoadingBoard,
+    hasFailed: hasBoardFailed,
+    refetch: refetchBoards,
+  } = useGetBoardsQuery(undefined, {
+    selectFromResult: ({ data, isLoading, isError }) => ({
       board: data?.find((item) => item.id === boardId),
       isLoading,
+      hasFailed: isError && !data,
     }),
   })
+
   const {
     data: tasks,
     isLoading: isLoadingTasks,
@@ -49,6 +56,15 @@ export function BoardPage() {
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-9 w-64" />
       </div>
+    )
+  }
+
+  if (hasBoardFailed) {
+    return (
+      <section className="flex flex-col gap-6">
+        {backLink}
+        <LoadError title={t('board.boardLoadError')} onRetry={refetchBoards} />
+      </section>
     )
   }
 
