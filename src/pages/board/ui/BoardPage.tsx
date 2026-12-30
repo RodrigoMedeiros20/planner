@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, CircleAlert, ListTodo, RotateCw } from 'lucide-react'
+import { ArrowLeft, ListTodo } from 'lucide-react'
 import { boardColorClasses, useGetBoardsQuery } from '@/entities/board'
 import { TaskRowSkeleton, useGetBoardTasksQuery } from '@/entities/task'
 import { CreateTaskButton } from '@/features/manage-task'
 import { routePaths } from '@/shared/config/routes'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useNow } from '@/shared/lib/useNow'
 import { BoardColumns } from './BoardColumns'
+import { EmptyState } from '@/shared/ui/empty-state'
+import { LoadError } from '@/shared/ui/load-error'
 
 export function BoardPage() {
   const { t } = useTranslation()
@@ -111,34 +111,14 @@ export function BoardPage() {
         </div>
       )}
 
-      {isError && (
-        <Alert variant="destructive" className="animate-rise max-w-md">
-          <CircleAlert aria-hidden="true" />
-          <AlertTitle>{t('board.loadError')}</AlertTitle>
-          <AlertDescription>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => refetch()}
-              className="text-foreground mt-2 h-11 gap-2 px-4"
-            >
-              <RotateCw aria-hidden="true" />
-              {t('common.retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
+      {isError && <LoadError title={t('board.loadError')} onRetry={refetch} />}
 
       {tasks && tasks.length === 0 && (
-        <div className="border-border animate-rise flex flex-col items-center gap-3 rounded-[18px] border border-dashed px-6 py-12 text-center">
-          <span className="bg-accent text-accent-foreground flex size-12 items-center justify-center rounded-full">
-            <ListTodo className="size-6" aria-hidden="true" />
-          </span>
-          <p className="font-semibold">{t('board.empty.title')}</p>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {t('board.empty.description')}
-          </p>
-        </div>
+        <EmptyState
+          icon={ListTodo}
+          title={t('board.empty.title')}
+          description={t('board.empty.description')}
+        />
       )}
 
       {tasks && tasks.length > 0 && (

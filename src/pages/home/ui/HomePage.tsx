@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { CircleAlert, LayoutGrid, PartyPopper, RotateCw } from 'lucide-react'
+import { LayoutGrid, PartyPopper } from 'lucide-react'
 import { BoardTag, useGetBoardsQuery } from '@/entities/board'
 import { getUserName, useSession } from '@/entities/session'
 import { useDefaultDueSoonHours } from '@/entities/user-settings'
@@ -17,13 +17,14 @@ import {
 } from '@/features/change-task-status'
 import { routePaths } from '@/shared/config/routes'
 import { useNow } from '@/shared/lib/useNow'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { groupHomeTasks } from '../model/groupHomeTasks'
 import { HomeHeader } from './HomeHeader'
 import { SummaryCards } from './SummaryCards'
 import { TaskSection } from './TaskSection'
+import { EmptyState } from '@/shared/ui/empty-state'
+import { LoadError } from '@/shared/ui/load-error'
 
 export function HomePage() {
   const { t } = useTranslation()
@@ -72,24 +73,13 @@ export function HomePage() {
     return (
       <div className="flex flex-col gap-8">
         {header}
-        <Alert variant="destructive" className="animate-rise max-w-md">
-          <CircleAlert aria-hidden="true" />
-          <AlertTitle>{t('home.loadError')}</AlertTitle>
-          <AlertDescription>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                boards.refetch()
-                tasks.refetch()
-              }}
-              className="text-foreground mt-2 h-11 gap-2 px-4"
-            >
-              <RotateCw aria-hidden="true" />
-              {t('common.retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadError
+          title={t('home.loadError')}
+          onRetry={() => {
+            boards.refetch()
+            tasks.refetch()
+          }}
+        />
       </div>
     )
   }
@@ -98,18 +88,16 @@ export function HomePage() {
     return (
       <div className="flex flex-col gap-8">
         {header}
-        <div className="border-border animate-rise flex flex-col items-center gap-3 rounded-[18px] border border-dashed px-6 py-12 text-center">
-          <span className="bg-accent text-accent-foreground flex size-12 items-center justify-center rounded-full">
-            <LayoutGrid className="size-6" aria-hidden="true" />
-          </span>
-          <p className="font-semibold">{t('home.noBoards.title')}</p>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {t('home.noBoards.description')}
-          </p>
-          <Button asChild className="mt-2 h-11 px-4">
-            <Link to={routePaths.boards}>{t('home.noBoards.action')}</Link>
-          </Button>
-        </div>
+        <EmptyState
+          icon={LayoutGrid}
+          title={t('home.noBoards.title')}
+          description={t('home.noBoards.description')}
+          action={
+            <Button asChild className="h-11 px-4">
+              <Link to={routePaths.boards}>{t('home.noBoards.action')}</Link>
+            </Button>
+          }
+        />
       </div>
     )
   }
@@ -173,15 +161,11 @@ export function HomePage() {
       )}
 
       {isEmpty && (
-        <div className="border-border animate-rise flex flex-col items-center gap-3 rounded-[18px] border border-dashed px-6 py-12 text-center">
-          <span className="bg-accent text-accent-foreground flex size-12 items-center justify-center rounded-full">
-            <PartyPopper className="size-6" aria-hidden="true" />
-          </span>
-          <p className="font-semibold">{t('home.empty.title')}</p>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {t('home.empty.description')}
-          </p>
-        </div>
+        <EmptyState
+          icon={PartyPopper}
+          title={t('home.empty.title')}
+          description={t('home.empty.description')}
+        />
       )}
     </div>
   )
