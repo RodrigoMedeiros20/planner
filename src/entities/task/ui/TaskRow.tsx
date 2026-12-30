@@ -39,7 +39,7 @@ export function TaskRow({
       {leading}
       <div className="flex min-w-0 flex-1 flex-col gap-1 py-1 pl-1">
         <h3
-          className={`line-camp-2 text-[15px] font-semibold break-words transition-[opacity,color] duration-300 ${isDone ? 'text-muted-foreground line-through opacity-70' : ''}`}
+          className={`line-clamp-2 text-[15px] font-semibold break-words transition-[opacity,color] duration-300 ${isDone ? 'text-muted-foreground line-through opacity-70' : ''}`}
         >
           {task.title}
         </h3>
