@@ -1,17 +1,13 @@
-import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle } from 'lucide-react'
-import { toast } from 'sonner'
 import { useGetBoardsQuery } from '@/entities/board'
 import {
   DEFAULT_DUE_SOON_HOURS,
   isDueSoonHours,
   dueSoonHourOptions,
   taskRecurrences,
-  useCreateTaskMutation,
-  useUpdateTaskMutation,
   type Task,
   type TaskStatus,
 } from '@/entities/task'
@@ -48,12 +44,12 @@ import { Textarea } from '@/shared/ui/textarea'
 import {
   getDefaultTaskFormValues,
   taskFormSchema,
-  toTaskInput,
   type TaskFormError,
   type TaskFormValues,
 } from '../model/taskForm'
 import { StatusPicker } from './StatusPicker'
 import { WeekdayPicker } from './WeekdayPicker'
+import { useSaveTask } from '../model/useSaveTask'
 
 type TaskFormDialogProps = {
   task?: Task
@@ -89,10 +85,7 @@ function TaskForm({
   const defaultDueSoonHours = isDueSoonHours(savedDueSoonHours)
     ? savedDueSoonHours
     : DEFAULT_DUE_SOON_HOURS
-  const [createTask, createState] = useCreateTaskMutation()
-  const [updateTask, updateState] = useUpdateTaskMutation()
-  const [hasSaveError, setHasSaveError] = useState(false)
-  const isSaving = createState.isLoading || updateState.isLoading
+  const { saveTask, isSaving, hasError } = useSaveTask(task)
 
   const {
     register,
@@ -111,21 +104,7 @@ function TaskForm({
   }
 
   async function onSubmit(values: TaskFormValues) {
-    setHasSaveError(false)
-    const input = toTaskInput(values)
-
-    try {
-      if (task) {
-        await updateTask({ id: task.id, ...input }).unwrap()
-        toast.success(t('tasks.toast.updated', { title: input.title }))
-      } else {
-        await createTask(input).unwrap()
-        toast.success(t('tasks.toast.created', { title: input.title }))
-      }
-      onOpenChange(false)
-    } catch {
-      setHasSaveError(true)
-    }
+    if (await saveTask(values)) onOpenChange(false)
   }
 
   return (
@@ -376,7 +355,7 @@ function TaskForm({
         </Field>
       </FieldGroup>
 
-      <FormError message={hasSaveError ? t('tasks.form.saveError') : null} />
+      <FormError message={hasError ? t('tasks.form.saveError') : null} />
 
       <DialogFooter>
         <DialogClose asChild>

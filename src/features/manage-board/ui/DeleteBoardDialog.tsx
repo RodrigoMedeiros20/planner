@@ -1,7 +1,8 @@
-import { useState, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
+import type { Board } from '@/entities/board'
+import { useDeleteBoard } from '../model/useDeleteBoard'
 import { useTranslation } from 'react-i18next'
 import { LoaderCircle } from 'lucide-react'
-import { useDeleteBoardMutation, type Board } from '@/entities/board'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +14,6 @@ import {
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
 import { FormError } from '@/shared/ui/form-error'
-import { toast } from 'sonner'
 
 type DeleteBoardDialogProps = {
   board: Board
@@ -27,25 +27,16 @@ export function DeleteBoardDialog({
   onOpenChange,
 }: DeleteBoardDialogProps) {
   const { t } = useTranslation()
-  const [deleteBoard, { isLoading }] = useDeleteBoardMutation()
-  const [hasError, setHasError] = useState(false)
+  const { deleteBoard, isDeleting, hasError, reset } = useDeleteBoard(board)
 
   function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) setHasError(false)
+    if (!nextOpen) reset()
     onOpenChange(nextOpen)
   }
 
   async function handleDelete(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
-    setHasError(false)
-
-    try {
-      await deleteBoard(board.id).unwrap()
-      toast.success(t('boards.toast.deleted', { name: board.name }))
-      handleOpenChange(false)
-    } catch {
-      setHasError(true)
-    }
+    if (await deleteBoard()) handleOpenChange(false)
   }
 
   return (
@@ -69,10 +60,10 @@ export function DeleteBoardDialog({
           <AlertDialogAction
             variant="destructive"
             onClick={handleDelete}
-            disabled={isLoading}
+            disabled={isDeleting}
             className="h-11 px-4"
           >
-            {isLoading && (
+            {isDeleting && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}
             {t('boards.delete.confirm')}
