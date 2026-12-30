@@ -155,4 +155,15 @@ describe('home page', () => {
 
     expect(await screen.findByText('Tudo em dia!')).toBeInTheDocument()
   })
+
+  it('uses the due soon period chosen in settings', async () => {
+    db.user_settings = [{ user_id: 'user-1', due_soon_hours: 48 }]
+    db.tasks = [task('t5', 'Entregar projeto', { due_date: '2026-12-03' })]
+    renderApp('/')
+
+    const summary = await screen.findByRole('region', {
+      name: 'Resumo do dia',
+    })
+    await waitFor(() => expect(summary).toHaveTextContent('Perto de vencer1'))
+  })
 })
